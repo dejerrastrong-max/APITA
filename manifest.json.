@@ -1,26 +1,204 @@
 
-{
-  "name": "APITA ALERTA",
-  "short_name": "APITA",
-  "description": "Sistema de segurança para motoristas de táxi por aplicativo.",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#101c35",
-  "theme_color": "#101c35",
-  "lang": "pt-AO",
-  "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
-
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c35">
+<title>APITA ALERTA</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101c35;
+ color:white;
+ font-family:Arial,sans-serif;
 }
+header{
+ background:#17294b;
+ padding:30px 15px;
+ text-align:center;
+}
+header h1{color:#48b8ff}
+main{max-width:520px;margin:auto;padding:20px}
+.card{
+ background:#1c3154;
+ padding:22px;
+ border-radius:18px;
+ margin-bottom:20px;
+}
+.status{color:#ffd166;font-weight:bold}
+button{
+ width:100%;
+ padding:17px;
+ border:0;
+ border-radius:12px;
+ margin-top:12px;
+ font-size:16px;
+ font-weight:bold;
+ color:white;
+ background:#1688d4;
+}
+.stop{background:#596579}
+.sos{background:#e53945}
+.info{color:#b9cbe2;font-size:13px;line-height:1.6}
+.data{color:#48d5ff;overflow-wrap:anywhere}
+footer{text-align:center;padding:20px;color:#9eacc4}
+</style>
+</head>
+<body>
+
+<header>
+<h1>APITA ALERTA</h1>
+<p>Segurança inteligente para motoristas</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Estado de segurança</h2>
+<p class="status" id="status">Sistema pronto para iniciar</p>
+</div>
+
+<div class="card">
+<h2>Monitorização GPS</h2>
+<p id="gps">GPS ainda não iniciado</p>
+
+<p class="data" id="latitude">Latitude: --</p>
+<p class="data" id="longitude">Longitude: --</p>
+<p id="accuracy">Precisão: --</p>
+<p id="speed">Velocidade: --</p>
+<p id="updated">Última atualização: --</p>
+
+<button id="start" onclick="iniciarGPS()">
+INICIAR MONITORIZAÇÃO
+</button>
+
+<button id="stop" class="stop"
+onclick="pararGPS()" hidden>
+PARAR MONITORIZAÇÃO
+</button>
+</div>
+
+<div class="card">
+<h2>Emergência</h2>
+<p>Utiliza esta opção quando precisares de ajuda.</p>
+<button class="sos" onclick="emergencia()">
+SOS — EMERGÊNCIA
+</button>
+<p class="info">
+Nesta versão o SOS é demonstrativo.
+Ainda não envia alertas externos.
+</p>
+</div>
+
+<div class="card">
+<h2>Sobre a APITA ALERTA</h2>
+<p>Proteção e segurança para motoristas de táxi por aplicativo.</p>
+</div>
+
+</main>
+
+<footer>APITA ALERTA © 2026</footer>
+
+<script>
+let vigilancia = null;
+
+const statusEl = document.getElementById("status");
+const gpsEl = document.getElementById("gps");
+
+function iniciarGPS(){
+
+ if(!navigator.geolocation){
+  statusEl.textContent="GPS não suportado.";
+  return;
+ }
+
+ if(vigilancia !== null){
+  statusEl.textContent="GPS já está ativo.";
+  return;
+ }
+
+ statusEl.textContent="A solicitar autorização GPS...";
+ gpsEl.textContent="A procurar localização...";
+
+ vigilancia=navigator.geolocation.watchPosition(
+
+  function(position){
+
+   const c=position.coords;
+
+   document.getElementById("latitude").textContent=
+   "Latitude: "+c.latitude.toFixed(6);
+
+   document.getElementById("longitude").textContent=
+   "Longitude: "+c.longitude.toFixed(6);
+
+   document.getElementById("accuracy").textContent=
+   "Precisão: "+Math.round(c.accuracy)+" metros";
+
+   document.getElementById("speed").textContent=
+   "Velocidade: "+
+   (c.speed===null?"Indisponível":
+   (c.speed*3.6).toFixed(1)+" km/h");
+
+   document.getElementById("updated").textContent=
+   "Última atualização: "+
+   new Date(position.timestamp).toLocaleTimeString();
+
+   gpsEl.textContent="GPS ativo e localização recebida.";
+   statusEl.textContent="Monitorização em funcionamento.";
+
+   document.getElementById("start").hidden=true;
+   document.getElementById("stop").hidden=false;
+
+  },
+
+  function(error){
+
+   const mensagens={
+    1:"Permissão de localização recusada.",
+    2:"Localização indisponível. Verifica o GPS.",
+    3:"Tempo de espera esgotado. Tenta novamente."
+   };
+
+   statusEl.textContent=
+   mensagens[error.code]||"Erro ao obter localização.";
+
+   gpsEl.textContent="GPS sem localização.";
+
+   vigilancia=null;
+   document.getElementById("start").hidden=false;
+   document.getElementById("stop").hidden=true;
+
+  },
+
+  {
+   enableHighAccuracy:true,
+   maximumAge:2000,
+   timeout:20000
+  }
+ );
+}
+
+function pararGPS(){
+
+ if(vigilancia!==null){
+  navigator.geolocation.clearWatch(vigilancia);
+  vigilancia=null;
+ }
+
+ gpsEl.textContent="GPS desligado.";
+ statusEl.textContent="Monitorização interrompida.";
+
+ document.getElementById("start").hidden=false;
+ document.getElementById("stop").hidden=true;
+}
+
+function emergencia(){
+ alert("APITA ALERTA: pedido de emergência demonstrativo. Nenhum alerta foi enviado.");
+}
+</script>
+
+</body>
+</html>
