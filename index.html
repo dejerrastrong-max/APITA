@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101c35">
+  <title>APITA ALERTA</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101c35;
+      color: white;
+    }
+    header {
+      padding: 28px 20px;
+      text-align: center;
+      background: #17294b;
+    }
+    header h1 { margin: 0; color: #48b8ff; }
+    main { padding: 22px; max-width: 500px; margin: auto; }
+    .card {
+      background: #1c3154;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 18px;
+    }
+    .status { color: #ffd166; font-weight: bold; }
+    button {
+      width: 100%;
+      border: 0;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .gps { background: #1688d4; color: white; }
+    .sos { background: #e53945; color: white; margin-top: 12px; }
+    footer { text-align: center; color: #aab8cf; padding: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>APITA ALERTA</h1>
+    <p>Segurança inteligente para motoristas</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Estado de segurança</h2>
+      <p class="status" id="status">Aguardando início da monitorização</p>
+    </div>
+
+    <div class="card">
+      <h2>Monitorização GPS</h2>
+      <p id="gps">GPS ainda não iniciado</p>
+      <button class="gps" onclick="iniciarGPS()">
+        INICIAR GPS
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>Emergência</h2>
+      <p>Em caso de perigo, utiliza o botão de emergência.</p>
+      <button class="sos" onclick="emergencia()">
+        SOS — EMERGÊNCIA
+      </button>
+    </div>
+  </main>
+
+  <footer>APITA – MOTORISTA PRONTO</footer>
+
+  <script>
+    let vigilancia = null;
+
+    function iniciarGPS() {
+      if (!navigator.geolocation) {
+        document.getElementById("gps").textContent =
+          "GPS não suportado neste dispositivo.";
+        return;
+      }
+
+      document.getElementById("status").textContent =
+        "A solicitar acesso à localização...";
+
+      vigilancia = navigator.geolocation.watchPosition(
+        pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+
+          document.getElementById("gps").textContent =
+            "Latitude: " + lat.toFixed(5) +
+            " | Longitude: " + lon.toFixed(5);
+
+          document.getElementById("status").textContent =
+            "GPS ativo neste ecrã";
+        },
+        erro => {
+          document.getElementById("gps").textContent =
+            "Não foi possível obter GPS. Verifica as permissões.";
+          document.getElementById("status").textContent =
+            "GPS indisponível";
+        },
+        { enableHighAccuracy: true }
+      );
+    }
+
+    function emergencia() {
+      document.getElementById("status").textContent =
+        "EMERGÊNCIA SOLICITADA — contactar apoio!";
+      alert("Emergência solicitada. Esta versão ainda não envia alertas.");
+    }
+  </script>
+</body>
+</html>
