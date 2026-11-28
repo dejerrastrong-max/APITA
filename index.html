@@ -8,8 +8,7 @@
   <title>APITA ALERTA</title>
 
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <style>
     * { box-sizing: border-box; }
@@ -34,7 +33,6 @@
     }
 
     header p {
-      margin: 6px 0 0;
       color: #c4d7e9;
       font-size: 13px;
     }
@@ -54,7 +52,7 @@
 
     label {
       display: block;
-      margin: 10px 0 6px;
+      margin: 12px 0 6px;
       font-size: 14px;
     }
 
@@ -89,11 +87,10 @@
       width: 100%;
       border-radius: 12px;
       margin-bottom: 14px;
-      background: #ddd;
     }
 
     .info {
-      padding: 10px;
+      padding: 11px;
       background: #071526;
       border-radius: 8px;
       margin-top: 9px;
@@ -103,9 +100,10 @@
     }
 
     .grande {
-      font-size: 22px;
+      font-size: 24px;
       font-weight: bold;
       color: #48b8ff;
+      text-align: center;
     }
 
     .pequeno {
@@ -141,12 +139,15 @@
 
   <section class="painel">
     <h3>Minha localização</h3>
+
     <div class="info" id="gpsStatus">
       A aguardar autorização do GPS...
     </div>
+
     <div class="info" id="coordenadas">
       Latitude: -- | Longitude: --
     </div>
+
     <button class="azul" onclick="iniciarGPS()">
       ATIVAR GPS
     </button>
@@ -155,14 +156,35 @@
   <div id="mapa"></div>
 
   <section class="painel">
-    <h3>Destino da viagem</h3>
+    <h3>Teste de distância</h3>
 
     <p class="pequeno">
-      Escreve um local ou escolhe diretamente um ponto no mapa.
-      Para o primeiro teste, podes marcar um ponto próximo de ti.
+      Escolhe uma distância para criar automaticamente
+      um destino próximo da tua localização atual.
     </p>
 
-    <label>Pesquisar destino</label>
+    <label>Distância do teste</label>
+
+    <select id="distanciaTeste">
+      <option value="20">20 metros</option>
+      <option value="30">30 metros</option>
+      <option value="50">50 metros</option>
+    </select>
+
+    <button class="azul" onclick="criarDestinoTeste()">
+      CRIAR DESTINO DE TESTE
+    </button>
+
+    <div class="info" id="resultadoDistancia">
+      Ainda não foi criado um destino de teste.
+    </div>
+  </section>
+
+  <section class="painel">
+    <h3>Escolher outro destino</h3>
+
+    <label>Pesquisar local</label>
+
     <input id="pesquisaDestino"
       placeholder="Ex.: uma rua, loja ou bairro">
 
@@ -189,6 +211,7 @@
     </div>
 
     <label>Margem de segurança</label>
+
     <select id="margem">
       <option value="5">5 minutos</option>
       <option value="10" selected>10 minutos</option>
@@ -228,6 +251,7 @@
 
   <section class="painel">
     <h3>Emergência</h3>
+
     <p class="pequeno">
       Em caso de perigo, utiliza o botão SOS para preparar
       uma mensagem com a tua localização.
@@ -264,11 +288,18 @@ let gpsWatch = null;
 let viagemAtiva = false;
 let tempoRestante = 0;
 let intervalo = null;
+
 let duracaoEstimada = 0;
 let distanciaDestino = null;
+
 let leiturasChegada = 0;
 let escolhaMapaAtiva = false;
 let alertaTempoMostrado = false;
+
+let destinoDeTeste = false;
+let distanciaTesteAtual = 0;
+let latitudeInicialViagem = null;
+let longitudeInicialViagem = null;
 
 function iniciarMapa() {
   mapa = L.map("mapa").setView([-8.8383, 13.2344], 15);
@@ -286,14 +317,28 @@ function iniciarMapa() {
     definirDestino(
       evento.latlng.lat,
       evento.latlng.lng,
-      "Ponto escolhido no mapa"
+      "Ponto escolhido no mapa",
+      false
     );
 
     escolhaMapaAtiva = false;
-
-    document.getElementById("destinoStatus").textContent =
-      "Destino marcado. Agora calcula a rota.";
   });
+}
+
+function distanciaEntre(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const rad = Math.PI / 180;
+
+  const dLat = (lat2 - lat1) * rad;
+  const dLon = (lon2 - lon1) * rad;
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * rad) *
+    Math.cos(lat2 * rad) *
+    Math.sin(dLon / 2) ** 2;
+
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function iniciarGPS() {
@@ -315,9 +360,11 @@ function iniciarGPS() {
       latitude = posicao.coords.latitude;
       longitude = posicao.coords.longitude;
 
+      const precisao = posicao.coords.accuracy;
+
       document.getElementById("gpsStatus").textContent =
         "GPS ativo. Precisão aproximada: " +
-        Math.round(posicao.coords.accuracy) + " metros.";
+        Math.round(precisao) + " metros.";
 
       document.getElementById("coordenadas").textContent =
         "Latitude: " + latitude.toFixed(6) +
@@ -327,17 +374,18 @@ function iniciarGPS() {
         marcadorAtual = L.marker([latitude, longitude])
           .addTo(mapa)
           .bindPopup("A tua localização");
-        mapa.setView([latitude, longitude], 18);
+
+        mapa.setView([latitude, longitude], 19);
       } else {
         marcadorAtual.setLatLng([latitude, longitude]);
       }
 
-      verificarChegada();
+      verificarChegada(precisao);
     },
 
-    function(erro) {
+    function() {
       document.getElementById("gpsStatus").textContent =
-        "Não foi possível obter o GPS. Verifica as permissões e o sinal.";
+        "Não foi possível obter o GPS. Verifica as permissões.";
     },
 
     {
@@ -348,31 +396,80 @@ function iniciarGPS() {
   );
 }
 
-function definirDestino(lat, lon, nome) {
+function definirDestino(lat, lon, nome, teste) {
   destino = {
     lat: Number(lat),
     lon: Number(lon),
     nome: nome
   };
 
+  destinoDeTeste = Boolean(teste);
+
   if (marcadorDestino) {
     mapa.removeLayer(marcadorDestino);
+  }
+
+  if (linhaPlaneada) {
+    mapa.removeLayer(linhaPlaneada);
+    linhaPlaneada = null;
   }
 
   marcadorDestino = L.marker([destino.lat, destino.lon])
     .addTo(mapa)
     .bindPopup("Destino: " + nome);
 
-  mapa.setView([destino.lat, destino.lon], 18);
+  mapa.setView([destino.lat, destino.lon], 19);
+
+  const distancia = distanciaEntre(
+    latitude,
+    longitude,
+    destino.lat,
+    destino.lon
+  );
 
   document.getElementById("destinoStatus").textContent =
     "Destino selecionado: " + nome;
 
   document.getElementById("distancia").textContent =
-    "Distância: por calcular";
+    "Distância em linha reta: " + distancia.toFixed(1) + " metros.";
 
   document.getElementById("tempoEstimado").textContent =
-    "Tempo estimado: por calcular";
+    "Tempo estimado: por calcular.";
+
+  document.getElementById("resultadoDistancia").textContent =
+    "Distância atual até ao destino: " +
+    distancia.toFixed(1) + " metros.";
+}
+
+function criarDestinoTeste() {
+  if (latitude === null || longitude === null) {
+    alert("Ativa primeiro o GPS.");
+    return;
+  }
+
+  const metros = Number(
+    document.getElementById("distanciaTeste").value
+  );
+
+  // Criar um ponto a norte da localização atual.
+  const novaLatitude = latitude + (metros / 111320);
+  const novaLongitude = longitude;
+
+  distanciaTesteAtual = metros;
+
+  definirDestino(
+    novaLatitude,
+    novaLongitude,
+    "Destino de teste de " + metros + " metros",
+    true
+  );
+
+  document.getElementById("resultadoDistancia").textContent =
+    "Destino criado a aproximadamente " + metros +
+    " metros da tua localização inicial, em linha reta.";
+
+  document.getElementById("destinoStatus").textContent =
+    "Destino de teste criado. Agora carrega em CALCULAR ROTA.";
 }
 
 function ativarEscolhaNoMapa() {
@@ -384,7 +481,7 @@ function ativarEscolhaNoMapa() {
   escolhaMapaAtiva = true;
 
   document.getElementById("destinoStatus").textContent =
-    "Toca no mapa no ponto que pretendes escolher como destino.";
+    "Toca no mapa no local que pretendes escolher como destino.";
 }
 
 async function pesquisarDestino() {
@@ -396,7 +493,7 @@ async function pesquisarDestino() {
     return;
   }
 
-  document.getElementById("resultados").innerHTML =
+  document.getElementById("resultados").textContent =
     "A pesquisar...";
 
   try {
@@ -423,8 +520,10 @@ async function pesquisarDestino() {
         definirDestino(
           item.lat,
           item.lon,
-          item.display_name
+          item.display_name,
+          false
         );
+
         resultados.innerHTML = "";
       };
 
@@ -433,7 +532,7 @@ async function pesquisarDestino() {
 
   } catch (erro) {
     document.getElementById("resultados").textContent =
-      "Erro na pesquisa. Verifica a internet e tenta novamente.";
+      "Erro na pesquisa. Verifica a internet.";
   }
 }
 
@@ -449,7 +548,14 @@ async function calcularRota() {
   }
 
   document.getElementById("destinoStatus").textContent =
-    "A calcular rota e duração...";
+    "A calcular distância e rota...";
+
+  const distanciaDireta = distanciaEntre(
+    latitude,
+    longitude,
+    destino.lat,
+    destino.lon
+  );
 
   try {
     const url =
@@ -461,7 +567,7 @@ async function calcularRota() {
     const resposta = await fetch(url);
 
     if (!resposta.ok) {
-      throw new Error("Erro no serviço de rotas");
+      throw new Error("Serviço de rotas indisponível");
     }
 
     const dados = await resposta.json();
@@ -472,13 +578,17 @@ async function calcularRota() {
 
     const rota = dados.routes[0];
 
-    duracaoEstimada = Math.ceil(rota.duration / 60);
-    distanciaDestino = rota.distance;
+    // Evita usar uma rota rodoviária absurda para testes curtos.
+    if (rota.distance > Math.max(500, distanciaDireta * 3)) {
+      throw new Error("Rota rodoviária inadequada para este teste");
+    }
 
-    const distanciaKm = (rota.distance / 1000).toFixed(2);
-    const margem = Number(
-      document.getElementById("margem").value
+    duracaoEstimada = Math.max(
+      1,
+      Math.ceil(rota.duration / 60)
     );
+
+    distanciaDestino = rota.distance;
 
     if (linhaPlaneada) {
       mapa.removeLayer(linhaPlaneada);
@@ -498,25 +608,61 @@ async function calcularRota() {
     );
 
     document.getElementById("distancia").textContent =
-      "Distância da rota: " + distanciaKm + " km";
+      "Distância da rota: " +
+      rota.distance.toFixed(1) + " metros (" +
+      (rota.distance / 1000).toFixed(2) + " km).";
 
     document.getElementById("tempoEstimado").textContent =
-      "Tempo estimado: " + duracaoEstimada + " minutos";
-
-    document.getElementById("tempoLimite").textContent =
-      "Tempo máximo com margem: " +
-      (duracaoEstimada + margem) + " minutos";
-
-    document.getElementById("destinoStatus").textContent =
-      "Rota calculada com sucesso. Podes iniciar a viagem.";
+      "Tempo estimado: " + duracaoEstimada + " minutos.";
 
   } catch (erro) {
-    document.getElementById("destinoStatus").textContent =
-      "Não foi possível calcular a rota. Tenta novamente.";
+    // Para destinos muito próximos, mostrar linha direta.
+    if (linhaPlaneada) {
+      mapa.removeLayer(linhaPlaneada);
+    }
+
+    linhaPlaneada = L.polyline(
+      [
+        [latitude, longitude],
+        [destino.lat, destino.lon]
+      ],
+      {
+        color: "#168ce0",
+        weight: 6,
+        dashArray: "8, 8"
+      }
+    ).addTo(mapa);
+
+    mapa.fitBounds(linhaPlaneada.getBounds(), {
+      padding: [40, 40]
+    });
+
+    distanciaDestino = distanciaDireta;
+
+    duracaoEstimada = Math.max(
+      1,
+      Math.ceil(distanciaDireta / 1200)
+    );
+
+    document.getElementById("distancia").textContent =
+      "Distância em linha reta: " +
+      distanciaDireta.toFixed(1) + " metros.";
 
     document.getElementById("tempoEstimado").textContent =
-      "Tempo estimado indisponível.";
+      "Estimativa aproximada: " + duracaoEstimada +
+      " minuto(s).";
   }
+
+  const margem = Number(
+    document.getElementById("margem").value
+  );
+
+  document.getElementById("tempoLimite").textContent =
+    "Tempo máximo com margem: " +
+    (duracaoEstimada + margem) + " minutos.";
+
+  document.getElementById("destinoStatus").textContent =
+    "Destino calculado. Podes iniciar a viagem.";
 }
 
 function iniciarViagem() {
@@ -526,7 +672,7 @@ function iniciarViagem() {
   }
 
   if (!destino) {
-    alert("Escolhe um destino.");
+    alert("Escolhe primeiro um destino.");
     return;
   }
 
@@ -542,6 +688,9 @@ function iniciarViagem() {
   );
 
   tempoRestante = (duracaoEstimada + margem) * 60;
+
+  latitudeInicialViagem = latitude;
+  longitudeInicialViagem = longitude;
 
   viagemAtiva = true;
   alertaTempoMostrado = false;
@@ -571,6 +720,7 @@ function iniciarViagem() {
       if (seguro) {
         document.getElementById("estadoViagem").textContent =
           "Motorista confirmou que está em segurança.";
+
         pararViagem();
       } else {
         document.getElementById("estadoViagem").textContent =
@@ -589,15 +739,47 @@ function atualizarContador() {
     String(segundos).padStart(2, "0");
 }
 
-function verificarChegada() {
-  if (!viagemAtiva || !destino || !mapa) return;
+function verificarChegada(precisao) {
+  if (!viagemAtiva || !destino) return;
 
-  const distancia = mapa.distance(
-    [latitude, longitude],
-    [destino.lat, destino.lon]
+  // Evitar confiar em leituras GPS muito imprecisas.
+  if (precisao > 40) {
+    leiturasChegada = 0;
+    return;
+  }
+
+  const distancia = distanciaEntre(
+    latitude,
+    longitude,
+    destino.lat,
+    destino.lon
   );
 
-  if (distancia <= 35) {
+  let chegouPerto = false;
+
+  if (destinoDeTeste) {
+    const distanciaPercorrida = distanciaEntre(
+      latitudeInicialViagem,
+      longitudeInicialViagem,
+      latitude,
+      longitude
+    );
+
+    const limiteChegada = 12;
+    const movimentoMinimo = Math.max(
+      8,
+      distanciaTesteAtual * 0.4
+    );
+
+    chegouPerto =
+      distancia <= limiteChegada &&
+      distanciaPercorrida >= movimentoMinimo;
+
+  } else {
+    chegouPerto = distancia <= 35;
+  }
+
+  if (chegouPerto) {
     leiturasChegada++;
   } else {
     leiturasChegada = 0;
@@ -639,9 +821,8 @@ function acionarSOS() {
     "SOS - APITA ALERTA. Preciso de ajuda. " +
     "A minha localização: " + link;
 
-  document.getElementById("sosStatus").innerHTML =
-    "Localização preparada: <a href='" + link +
-    "' target='_blank' style='color:#48b8ff'>ABRIR NO MAPA</a>";
+  document.getElementById("sosStatus").textContent =
+    "Mensagem SOS preparada com a tua localização.";
 
   if (navigator.share) {
     navigator.share({
@@ -651,7 +832,7 @@ function acionarSOS() {
   } else if (navigator.clipboard) {
     navigator.clipboard.writeText(mensagem)
       .then(function() {
-        alert("Mensagem SOS copiada. Podes enviá-la ao teu contacto de emergência.");
+        alert("Mensagem SOS copiada. Envia-a ao teu contacto de emergência.");
       })
       .catch(function() {
         alert(mensagem);
