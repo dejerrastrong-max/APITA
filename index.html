@@ -2,255 +2,514 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101c35">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101c35">
 
-  <title>APITA ALERTA</title>
+<title>APITA ALERTA</title>
 
-  <link rel="manifest" href="./manifest.json">
+<link rel="manifest" href="./manifest.json">
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101c35;
-      color: white;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    header {
-      padding: 28px 20px;
-      text-align: center;
-      background: #17294b;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101c35;
+  color: white;
+}
 
-    header h1 {
-      margin: 0;
-      color: #48b8ff;
-      font-size: 29px;
-    }
+header {
+  background: #17294b;
+  text-align: center;
+  padding: 20px;
+}
 
-    header p {
-      color: #d4e2f5;
-    }
+header h1 {
+  color: #48b8ff;
+  margin: 0;
+}
 
-    main {
-      padding: 22px;
-      max-width: 500px;
-      margin: auto;
-    }
+header p {
+  color: #d4e2f5;
+  margin-bottom: 0;
+}
 
-    .card {
-      background: #1c3154;
-      padding: 20px;
-      border-radius: 15px;
-      margin-bottom: 18px;
-    }
+main {
+  max-width: 600px;
+  padding: 15px;
+  margin: auto;
+}
 
-    .card h2 {
-      font-size: 19px;
-    }
+.card {
+  background: #1c3154;
+  padding: 18px;
+  border-radius: 14px;
+  margin-bottom: 15px;
+}
 
-    .status {
-      color: #ffd166;
-      font-weight: bold;
-    }
+.card h2 {
+  font-size: 18px;
+  margin-top: 0;
+}
 
-    button {
-      width: 100%;
-      border: 0;
-      padding: 16px;
-      border-radius: 10px;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 10px;
-    }
+.status {
+  color: #ffd166;
+  font-weight: bold;
+}
 
-    .gps {
-      background: #1688d4;
-      color: white;
-    }
+#map {
+  width: 100%;
+  height: 350px;
+  border-radius: 12px;
+  z-index: 1;
+}
 
-    .sos {
-      background: #e53945;
-      color: white;
-    }
+input {
+  width: 100%;
+  padding: 14px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 15px;
+}
 
-    .info {
-      color: #c7d5e9;
-      font-size: 13px;
-      line-height: 1.5;
-    }
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    footer {
-      text-align: center;
-      color: #aab8cf;
-      padding: 20px;
-    }
-  </style>
+.gps {
+  background: #1688d4;
+  color: white;
+}
+
+.start {
+  background: #20a56b;
+  color: white;
+}
+
+.stop {
+  background: #65758c;
+  color: white;
+}
+
+.sos {
+  background: #e53945;
+  color: white;
+  font-size: 18px;
+}
+
+.info {
+  color: #c7d5e9;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.warning {
+  color: #ff7373;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  color: #aab8cf;
+  padding: 20px;
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <h1>APITA ALERTA</h1>
-    <p>Segurança inteligente para motoristas</p>
-  </header>
+<header>
+  <h1>APITA ALERTA</h1>
+  <p>Segurança inteligente para motoristas</p>
+</header>
 
-  <main>
+<main>
 
-    <div class="card">
-      <h2>Estado de segurança</h2>
-      <p class="status" id="status">
-        Sistema pronto para iniciar
-      </p>
-    </div>
+<div class="card">
+  <h2>Estado de segurança</h2>
+  <p class="status" id="status">
+    Sistema pronto para iniciar
+  </p>
+  <p class="info" id="accuracy">
+    Aguardando GPS...
+  </p>
+</div>
 
-    <div class="card">
-      <h2>Monitorização GPS</h2>
+<div class="card">
+  <h2>Monitorização GPS</h2>
 
-      <p id="gps">
-        GPS ainda não iniciado
-      </p>
+  <div id="map"></div>
 
-      <button class="gps" onclick="iniciarGPS()">
-        INICIAR MONITORIZAÇÃO
-      </button>
-    </div>
+  <p id="gps" class="info">
+    Localização ainda não recebida.
+  </p>
 
-    <div class="card">
-      <h2>Emergência</h2>
+  <button class="gps" onclick="iniciarGPS()">
+    ATIVAR GPS
+  </button>
+</div>
 
-      <p>
-        Utiliza esta opção quando precisares de ajuda.
-      </p>
+<div class="card">
+  <h2>Destino da corrida</h2>
 
-      <button class="sos" onclick="emergencia()">
-        SOS — EMERGÊNCIA
-      </button>
+  <input
+    id="destino"
+    type="text"
+    placeholder="Ex: Talatona, Luanda"
+  >
 
-      <p class="info">
-        Esta versão é demonstrativa. O SOS ainda não
-        envia alertas para contactos ou centrais.
-      </p>
-    </div>
+  <button class="start" onclick="definirDestino()">
+    DEFINIR DESTINO
+  </button>
 
-    <div class="card">
-      <h2>Sobre a APITA ALERTA</h2>
+  <p class="info" id="destinoStatus">
+    Ainda não foi definido um destino.
+  </p>
+</div>
 
-      <p>
-        Uma solução tecnológica dedicada à segurança
-        e proteção dos motoristas de táxi por aplicativo.
-      </p>
+<div class="card">
+  <h2>Proteção do percurso</h2>
 
-      <p class="info">
-        APITA – MOTORISTA PRONTO
-      </p>
-    </div>
+  <p id="protecao" class="info">
+    Aguardando início da monitorização.
+  </p>
 
-  </main>
+  <button class="start" onclick="iniciarVigilancia()">
+    INICIAR VIGILÂNCIA
+  </button>
 
-  <footer>
-    APITA ALERTA © 2026
-  </footer>
+  <button class="stop" onclick="pararVigilancia()">
+    PARAR VIGILÂNCIA
+  </button>
+</div>
 
-  <script>
+<div class="card">
+  <h2>Emergência</h2>
 
-    let vigilancia = null;
+  <button class="sos" onclick="emergencia()">
+    SOS — EMERGÊNCIA
+  </button>
 
-    // REGISTO DO SISTEMA OFFLINE
+  <p class="info">
+    Esta versão ainda não envia alertas automaticamente
+    para uma central ou contactos de emergência.
+  </p>
+</div>
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
+<div class="card">
+  <h2>Sobre a APITA ALERTA</h2>
 
-        navigator.serviceWorker.register("./service-worker.js")
-          .then(() => {
-            console.log("APITA: sistema offline preparado");
-          })
-          .catch(error => {
-            console.log("Erro no sistema offline:", error);
-          });
+  <p>
+    Tecnologia dedicada à segurança e proteção
+    dos motoristas de táxi por aplicativo.
+  </p>
 
-      });
-    }
+  <p class="info">APITA – MOTORISTA PRONTO</p>
+</div>
 
-    // INICIAR MONITORIZAÇÃO GPS
+</main>
 
-    function iniciarGPS() {
+<footer>
+  APITA ALERTA © 2026
+</footer>
 
-      if (!navigator.geolocation) {
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-        document.getElementById("gps").textContent =
-          "GPS não suportado neste dispositivo.";
+<script>
 
-        return;
-      }
+let mapa;
+let marcador;
+let circulo;
+let vigilancia = null;
 
-      if (vigilancia !== null) {
-        document.getElementById("status").textContent =
-          "Monitorização já está ativa.";
-        return;
-      }
+let latitudeAtual = null;
+let longitudeAtual = null;
+
+let destinoDefinido = false;
+let corridaAtiva = false;
+
+let pontoReferencia = null;
+let pontosRota = [];
+let linhaRota = null;
+
+let ultimoAlerta = 0;
+
+// MAPA
+
+mapa = L.map("map").setView([-8.8383, 13.2344], 13);
+
+L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+    attribution: "&copy; OpenStreetMap"
+  }
+).addTo(mapa);
+
+// REGISTO OFFLINE
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.log(error));
+  });
+}
+
+// GPS
+
+function iniciarGPS() {
+
+  if (!navigator.geolocation) {
+    alert("GPS não suportado.");
+    return;
+  }
+
+  if (vigilancia !== null) {
+    return;
+  }
+
+  document.getElementById("status").textContent =
+    "A solicitar localização...";
+
+  vigilancia = navigator.geolocation.watchPosition(
+
+    position => {
+
+      latitudeAtual = position.coords.latitude;
+      longitudeAtual = position.coords.longitude;
+
+      const precisao = position.coords.accuracy;
+
+      document.getElementById("gps").textContent =
+        "Latitude: " + latitudeAtual.toFixed(6) +
+        " | Longitude: " + longitudeAtual.toFixed(6);
+
+      document.getElementById("accuracy").textContent =
+        "Precisão aproximada: " + Math.round(precisao) + " metros";
 
       document.getElementById("status").textContent =
-        "A solicitar acesso à localização...";
+        "GPS ativo — localização recebida.";
 
-      vigilancia = navigator.geolocation.watchPosition(
+      const posicao = [
+        latitudeAtual,
+        longitudeAtual
+      ];
 
-        position => {
+      if (!marcador) {
 
-          const latitude = position.coords.latitude;
-          const longitude = position.coords.longitude;
+        marcador = L.marker(posicao)
+          .addTo(mapa)
+          .bindPopup("Motorista APITA");
 
-          document.getElementById("gps").textContent =
-            "Latitude: " + latitude.toFixed(5) +
-            " | Longitude: " + longitude.toFixed(5);
+        mapa.setView(posicao, 16);
 
-          document.getElementById("status").textContent =
-            "Localização recebida com sucesso.";
+        circulo = L.circle(posicao, {
+          radius: precisao,
+          color: "#1688d4"
+        }).addTo(mapa);
 
-        },
+      } else {
 
-        error => {
+        marcador.setLatLng(posicao);
+        circulo.setLatLng(posicao);
+        circulo.setRadius(precisao);
 
-          document.getElementById("gps").textContent =
-            "Não foi possível obter a localização.";
+      }
 
-          document.getElementById("status").textContent =
-            "Verifica a permissão de localização.";
+      if (corridaAtiva) {
+        verificarPercurso(posicao);
+      }
 
-        },
+    },
 
-        {
-          enableHighAccuracy: true,
-          maximumAge: 5000,
-          timeout: 15000
-        }
-
-      );
-
-    }
-
-    // BOTÃO DE EMERGÊNCIA DEMONSTRATIVO
-
-    function emergencia() {
+    error => {
 
       document.getElementById("status").textContent =
-        "PEDIDO DE EMERGÊNCIA ACIONADO";
+        "Erro ao obter GPS.";
+
+      document.getElementById("gps").textContent =
+        "Verifica a permissão de localização e o GPS do telefone.";
+
+      vigilancia = null;
+
+    },
+
+    {
+      enableHighAccuracy: true,
+      maximumAge: 3000,
+      timeout: 20000
+    }
+
+  );
+
+}
+
+// DESTINO
+
+function definirDestino() {
+
+  const destino = document
+    .getElementById("destino")
+    .value.trim();
+
+  if (!destino) {
+    alert("Introduz o destino da corrida.");
+    return;
+  }
+
+  document.getElementById("destinoStatus").textContent =
+    "Destino registado: " + destino +
+    ". É necessário obter uma rota real antes de iniciar a proteção de desvios.";
+
+  destinoDefinido = true;
+
+}
+
+// INICIAR VIGILÂNCIA
+
+function iniciarVigilancia() {
+
+  if (latitudeAtual === null) {
+    alert("Ativa primeiro o GPS.");
+    return;
+  }
+
+  if (!destinoDefinido) {
+    alert("Define primeiro o destino.");
+    return;
+  }
+
+  pontoReferencia = [
+    latitudeAtual,
+    longitudeAtual
+  ];
+
+  pontosRota = [pontoReferencia];
+
+  if (linhaRota) {
+    mapa.removeLayer(linhaRota);
+  }
+
+  linhaRota = L.polyline(pontosRota, {
+    color: "#48b8ff",
+    weight: 5
+  }).addTo(mapa);
+
+  corridaAtiva = true;
+
+  document.getElementById("status").textContent =
+    "VIGILÂNCIA ATIVA";
+
+  document.getElementById("protecao").textContent =
+    "A acompanhar o movimento a partir do ponto inicial. A rota real ainda não está carregada.";
+
+}
+
+// VERIFICAR PERCURSO
+
+function verificarPercurso(posicao) {
+
+  if (!pontoReferencia) return;
+
+  pontosRota.push(posicao);
+
+  linhaRota.setLatLngs(pontosRota);
+
+  const distancia = mapa.distance(
+    pontoReferencia,
+    posicao
+  );
+
+  document.getElementById("protecao").textContent =
+    "Distância desde o início: " +
+    Math.round(distancia) + " metros.";
+
+  // Esta verificação apenas mede a distância
+  // em linha reta desde o ponto inicial.
+  // Não representa deteção de desvio de uma rota real.
+
+  if (distancia > 500) {
+
+    document.getElementById("status").textContent =
+      "ATENÇÃO: deslocação superior a 500 metros.";
+
+    document.getElementById("protecao").textContent =
+      "O veículo afastou-se mais de 500 metros do ponto inicial.";
+
+    const agora = Date.now();
+
+    if (agora - ultimoAlerta > 30000) {
 
       alert(
-        "APITA ALERTA: pedido de emergência acionado. " +
-        "Esta versão ainda não envia notificações."
+        "APITA ALERTA: deslocação superior a 500 metros do ponto inicial."
       );
 
+      ultimoAlerta = agora;
     }
 
-  </script>
+  }
+
+}
+
+// PARAR VIGILÂNCIA
+
+function pararVigilancia() {
+
+  corridaAtiva = false;
+
+  document.getElementById("status").textContent =
+    "Vigilância interrompida.";
+
+  document.getElementById("protecao").textContent =
+    "A monitorização do percurso foi interrompida.";
+
+}
+
+// SOS
+
+function emergencia() {
+
+  if (latitudeAtual !== null) {
+
+    const mensagem =
+      "EMERGÊNCIA APITA ALERTA\n" +
+      "Localização: https://maps.google.com/?q=" +
+      latitudeAtual + "," + longitudeAtual;
+
+    document.getElementById("status").textContent =
+      "PEDIDO DE EMERGÊNCIA ACIONADO";
+
+    alert(
+      "A tua localização está preparada para partilha:\n\n" +
+      mensagem +
+      "\n\nEsta versão ainda não envia o alerta automaticamente."
+    );
+
+  } else {
+
+    alert(
+      "Ativa o GPS antes de utilizar o SOS."
+    );
+
+  }
+
+}
+
+</script>
 
 </body>
 </html>
