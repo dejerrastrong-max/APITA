@@ -1,0 +1,26 @@
+
+{
+  "name": "APITA ALERTA",
+  "short_name": "APITA",
+  "description": "Sistema de segurança para motoristas de táxi por aplicativo.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101c35",
+  "theme_color": "#101c35",
+  "lang": "pt-AO",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+
+}
