@@ -2,513 +2,675 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101c35">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071526">
+  <title>APITA ALERTA</title>
 
-<title>APITA ALERTA</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-<link rel="manifest" href="./manifest.json">
+  <style>
+    * { box-sizing: border-box; }
 
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    body {
+      margin: 0;
+      background: #071526;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
 
-<style>
-* {
-  box-sizing: border-box;
-}
+    header {
+      padding: 18px;
+      background: #102b48;
+      text-align: center;
+    }
 
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #101c35;
-  color: white;
-}
+    header h1 {
+      margin: 0;
+      color: #48b8ff;
+      font-size: 25px;
+    }
 
-header {
-  background: #17294b;
-  text-align: center;
-  padding: 20px;
-}
+    header p {
+      margin: 6px 0 0;
+      color: #c4d7e9;
+      font-size: 13px;
+    }
 
-header h1 {
-  color: #48b8ff;
-  margin: 0;
-}
+    main {
+      max-width: 650px;
+      margin: auto;
+      padding: 15px;
+    }
 
-header p {
-  color: #d4e2f5;
-  margin-bottom: 0;
-}
+    .painel {
+      background: #102b48;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
 
-main {
-  max-width: 600px;
-  padding: 15px;
-  margin: auto;
-}
+    label {
+      display: block;
+      margin: 10px 0 6px;
+      font-size: 14px;
+    }
 
-.card {
-  background: #1c3154;
-  padding: 18px;
-  border-radius: 14px;
-  margin-bottom: 15px;
-}
+    input, select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #365674;
+      border-radius: 8px;
+      background: #071526;
+      color: white;
+      font-size: 15px;
+    }
 
-.card h2 {
-  font-size: 18px;
-  margin-top: 0;
-}
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      border: 0;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
-.status {
-  color: #ffd166;
-  font-weight: bold;
-}
+    .azul { background: #168ce0; color: white; }
+    .verde { background: #159b65; color: white; }
+    .vermelho { background: #e53935; color: white; }
+    .cinza { background: #36516b; color: white; }
 
-#map {
-  width: 100%;
-  height: 350px;
-  border-radius: 12px;
-  z-index: 1;
-}
+    #mapa {
+      height: 330px;
+      width: 100%;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      background: #ddd;
+    }
 
-input {
-  width: 100%;
-  padding: 14px;
-  margin-top: 8px;
-  border: 0;
-  border-radius: 8px;
-  font-size: 15px;
-}
+    .info {
+      padding: 10px;
+      background: #071526;
+      border-radius: 8px;
+      margin-top: 9px;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
 
-button {
-  width: 100%;
-  padding: 15px;
-  border: none;
-  border-radius: 9px;
-  margin-top: 10px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-}
+    .grande {
+      font-size: 22px;
+      font-weight: bold;
+      color: #48b8ff;
+    }
 
-.gps {
-  background: #1688d4;
-  color: white;
-}
+    .pequeno {
+      font-size: 12px;
+      color: #b6c9dc;
+      line-height: 1.5;
+    }
 
-.start {
-  background: #20a56b;
-  color: white;
-}
+    #resultados button {
+      background: #294968;
+      color: white;
+      text-align: left;
+      font-weight: normal;
+    }
 
-.stop {
-  background: #65758c;
-  color: white;
-}
-
-.sos {
-  background: #e53945;
-  color: white;
-  font-size: 18px;
-}
-
-.info {
-  color: #c7d5e9;
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.warning {
-  color: #ff7373;
-  font-weight: bold;
-}
-
-footer {
-  text-align: center;
-  color: #aab8cf;
-  padding: 20px;
-}
-</style>
+    footer {
+      text-align: center;
+      color: #9bb2c9;
+      font-size: 12px;
+      padding: 20px;
+    }
+  </style>
 </head>
 
 <body>
 
 <header>
   <h1>APITA ALERTA</h1>
-  <p>Segurança inteligente para motoristas</p>
+  <p>Segurança e proteção do motorista</p>
 </header>
 
 <main>
 
-<div class="card">
-  <h2>Estado de segurança</h2>
-  <p class="status" id="status">
-    Sistema pronto para iniciar
-  </p>
-  <p class="info" id="accuracy">
-    Aguardando GPS...
-  </p>
-</div>
+  <section class="painel">
+    <h3>Minha localização</h3>
+    <div class="info" id="gpsStatus">
+      A aguardar autorização do GPS...
+    </div>
+    <div class="info" id="coordenadas">
+      Latitude: -- | Longitude: --
+    </div>
+    <button class="azul" onclick="iniciarGPS()">
+      ATIVAR GPS
+    </button>
+  </section>
 
-<div class="card">
-  <h2>Monitorização GPS</h2>
+  <div id="mapa"></div>
 
-  <div id="map"></div>
+  <section class="painel">
+    <h3>Destino da viagem</h3>
 
-  <p id="gps" class="info">
-    Localização ainda não recebida.
-  </p>
+    <p class="pequeno">
+      Escreve um local ou escolhe diretamente um ponto no mapa.
+      Para o primeiro teste, podes marcar um ponto próximo de ti.
+    </p>
 
-  <button class="gps" onclick="iniciarGPS()">
-    ATIVAR GPS
-  </button>
-</div>
+    <label>Pesquisar destino</label>
+    <input id="pesquisaDestino"
+      placeholder="Ex.: uma rua, loja ou bairro">
 
-<div class="card">
-  <h2>Destino da corrida</h2>
+    <button class="azul" onclick="pesquisarDestino()">
+      PESQUISAR DESTINO
+    </button>
 
-  <input
-    id="destino"
-    type="text"
-    placeholder="Ex: Talatona, Luanda"
-  >
+    <div id="resultados"></div>
 
-  <button class="start" onclick="definirDestino()">
-    DEFINIR DESTINO
-  </button>
+    <button class="cinza" onclick="ativarEscolhaNoMapa()">
+      ESCOLHER DESTINO NO MAPA
+    </button>
 
-  <p class="info" id="destinoStatus">
-    Ainda não foi definido um destino.
-  </p>
-</div>
+    <div class="info" id="destinoStatus">
+      Ainda não escolheste um destino.
+    </div>
 
-<div class="card">
-  <h2>Proteção do percurso</h2>
+    <div class="info" id="distancia">
+      Distância: --
+    </div>
 
-  <p id="protecao" class="info">
-    Aguardando início da monitorização.
-  </p>
+    <div class="info" id="tempoEstimado">
+      Tempo estimado: --
+    </div>
 
-  <button class="start" onclick="iniciarVigilancia()">
-    INICIAR VIGILÂNCIA
-  </button>
+    <label>Margem de segurança</label>
+    <select id="margem">
+      <option value="5">5 minutos</option>
+      <option value="10" selected>10 minutos</option>
+      <option value="15">15 minutos</option>
+      <option value="20">20 minutos</option>
+      <option value="30">30 minutos</option>
+    </select>
 
-  <button class="stop" onclick="pararVigilancia()">
-    PARAR VIGILÂNCIA
-  </button>
-</div>
+    <div class="info" id="tempoLimite">
+      Tempo máximo: --
+    </div>
 
-<div class="card">
-  <h2>Emergência</h2>
+    <button class="verde" onclick="calcularRota()">
+      CALCULAR ROTA
+    </button>
+  </section>
 
-  <button class="sos" onclick="emergencia()">
-    SOS — EMERGÊNCIA
-  </button>
+  <section class="painel">
+    <h3>Monitorização da viagem</h3>
 
-  <p class="info">
-    Esta versão ainda não envia alertas automaticamente
-    para uma central ou contactos de emergência.
-  </p>
-</div>
+    <div class="info" id="estadoViagem">
+      Viagem ainda não iniciada.
+    </div>
 
-<div class="card">
-  <h2>Sobre a APITA ALERTA</h2>
+    <div class="info grande" id="contador">
+      --:--
+    </div>
 
-  <p>
-    Tecnologia dedicada à segurança e proteção
-    dos motoristas de táxi por aplicativo.
-  </p>
+    <button class="verde" onclick="iniciarViagem()">
+      INICIAR VIAGEM
+    </button>
 
-  <p class="info">APITA – MOTORISTA PRONTO</p>
-</div>
+    <button class="cinza" onclick="pararViagem()">
+      TERMINAR MONITORIZAÇÃO
+    </button>
+  </section>
+
+  <section class="painel">
+    <h3>Emergência</h3>
+    <p class="pequeno">
+      Em caso de perigo, utiliza o botão SOS para preparar
+      uma mensagem com a tua localização.
+    </p>
+
+    <button class="vermelho" onclick="acionarSOS()">
+      SOS — PEDIR AJUDA
+    </button>
+
+    <div class="info" id="sosStatus">
+      Sistema SOS preparado.
+    </div>
+  </section>
 
 </main>
 
 <footer>
-  APITA ALERTA © 2026
+  APITA ALERTA — MOTORISTA PRONTO
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-
 let mapa;
-let marcador;
-let circulo;
-let vigilancia = null;
+let latitude = null;
+let longitude = null;
+let destino = null;
 
-let latitudeAtual = null;
-let longitudeAtual = null;
+let marcadorAtual = null;
+let marcadorDestino = null;
+let linhaPlaneada = null;
 
-let destinoDefinido = false;
-let corridaAtiva = false;
+let gpsWatch = null;
+let viagemAtiva = false;
+let tempoRestante = 0;
+let intervalo = null;
+let duracaoEstimada = 0;
+let distanciaDestino = null;
+let leiturasChegada = 0;
+let escolhaMapaAtiva = false;
+let alertaTempoMostrado = false;
 
-let pontoReferencia = null;
-let pontosRota = [];
-let linhaRota = null;
+function iniciarMapa() {
+  mapa = L.map("mapa").setView([-8.8383, 13.2344], 15);
 
-let ultimoAlerta = 0;
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      attribution: "&copy; OpenStreetMap"
+    }
+  ).addTo(mapa);
 
-// MAPA
+  mapa.on("click", function(evento) {
+    if (!escolhaMapaAtiva) return;
 
-mapa = L.map("map").setView([-8.8383, 13.2344], 13);
+    definirDestino(
+      evento.latlng.lat,
+      evento.latlng.lng,
+      "Ponto escolhido no mapa"
+    );
 
-L.tileLayer(
-  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-  {
-    attribution: "&copy; OpenStreetMap"
-  }
-).addTo(mapa);
+    escolhaMapaAtiva = false;
 
-// REGISTO OFFLINE
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.log(error));
+    document.getElementById("destinoStatus").textContent =
+      "Destino marcado. Agora calcula a rota.";
   });
 }
 
-// GPS
-
 function iniciarGPS() {
-
   if (!navigator.geolocation) {
-    alert("GPS não suportado.");
+    document.getElementById("gpsStatus").textContent =
+      "Este navegador não suporta GPS.";
     return;
   }
 
-  if (vigilancia !== null) {
-    return;
+  document.getElementById("gpsStatus").textContent =
+    "A procurar a tua localização...";
+
+  if (gpsWatch !== null) {
+    navigator.geolocation.clearWatch(gpsWatch);
   }
 
-  document.getElementById("status").textContent =
-    "A solicitar localização...";
+  gpsWatch = navigator.geolocation.watchPosition(
+    function(posicao) {
+      latitude = posicao.coords.latitude;
+      longitude = posicao.coords.longitude;
 
-  vigilancia = navigator.geolocation.watchPosition(
+      document.getElementById("gpsStatus").textContent =
+        "GPS ativo. Precisão aproximada: " +
+        Math.round(posicao.coords.accuracy) + " metros.";
 
-    position => {
+      document.getElementById("coordenadas").textContent =
+        "Latitude: " + latitude.toFixed(6) +
+        " | Longitude: " + longitude.toFixed(6);
 
-      latitudeAtual = position.coords.latitude;
-      longitudeAtual = position.coords.longitude;
-
-      const precisao = position.coords.accuracy;
-
-      document.getElementById("gps").textContent =
-        "Latitude: " + latitudeAtual.toFixed(6) +
-        " | Longitude: " + longitudeAtual.toFixed(6);
-
-      document.getElementById("accuracy").textContent =
-        "Precisão aproximada: " + Math.round(precisao) + " metros";
-
-      document.getElementById("status").textContent =
-        "GPS ativo — localização recebida.";
-
-      const posicao = [
-        latitudeAtual,
-        longitudeAtual
-      ];
-
-      if (!marcador) {
-
-        marcador = L.marker(posicao)
+      if (!marcadorAtual) {
+        marcadorAtual = L.marker([latitude, longitude])
           .addTo(mapa)
-          .bindPopup("Motorista APITA");
-
-        mapa.setView(posicao, 16);
-
-        circulo = L.circle(posicao, {
-          radius: precisao,
-          color: "#1688d4"
-        }).addTo(mapa);
-
+          .bindPopup("A tua localização");
+        mapa.setView([latitude, longitude], 18);
       } else {
-
-        marcador.setLatLng(posicao);
-        circulo.setLatLng(posicao);
-        circulo.setRadius(precisao);
-
+        marcadorAtual.setLatLng([latitude, longitude]);
       }
 
-      if (corridaAtiva) {
-        verificarPercurso(posicao);
-      }
-
+      verificarChegada();
     },
 
-    error => {
-
-      document.getElementById("status").textContent =
-        "Erro ao obter GPS.";
-
-      document.getElementById("gps").textContent =
-        "Verifica a permissão de localização e o GPS do telefone.";
-
-      vigilancia = null;
-
+    function(erro) {
+      document.getElementById("gpsStatus").textContent =
+        "Não foi possível obter o GPS. Verifica as permissões e o sinal.";
     },
 
     {
       enableHighAccuracy: true,
-      maximumAge: 3000,
+      maximumAge: 1000,
       timeout: 20000
     }
-
   );
-
 }
 
-// DESTINO
+function definirDestino(lat, lon, nome) {
+  destino = {
+    lat: Number(lat),
+    lon: Number(lon),
+    nome: nome
+  };
 
-function definirDestino() {
-
-  const destino = document
-    .getElementById("destino")
-    .value.trim();
-
-  if (!destino) {
-    alert("Introduz o destino da corrida.");
-    return;
+  if (marcadorDestino) {
+    mapa.removeLayer(marcadorDestino);
   }
 
+  marcadorDestino = L.marker([destino.lat, destino.lon])
+    .addTo(mapa)
+    .bindPopup("Destino: " + nome);
+
+  mapa.setView([destino.lat, destino.lon], 18);
+
   document.getElementById("destinoStatus").textContent =
-    "Destino registado: " + destino +
-    ". É necessário obter uma rota real antes de iniciar a proteção de desvios.";
+    "Destino selecionado: " + nome;
 
-  destinoDefinido = true;
+  document.getElementById("distancia").textContent =
+    "Distância: por calcular";
 
+  document.getElementById("tempoEstimado").textContent =
+    "Tempo estimado: por calcular";
 }
 
-// INICIAR VIGILÂNCIA
-
-function iniciarVigilancia() {
-
-  if (latitudeAtual === null) {
+function ativarEscolhaNoMapa() {
+  if (latitude === null) {
     alert("Ativa primeiro o GPS.");
     return;
   }
 
-  if (!destinoDefinido) {
-    alert("Define primeiro o destino.");
+  escolhaMapaAtiva = true;
+
+  document.getElementById("destinoStatus").textContent =
+    "Toca no mapa no ponto que pretendes escolher como destino.";
+}
+
+async function pesquisarDestino() {
+  const pesquisa =
+    document.getElementById("pesquisaDestino").value.trim();
+
+  if (!pesquisa) {
+    alert("Escreve um local para pesquisar.");
     return;
   }
 
-  pontoReferencia = [
-    latitudeAtual,
-    longitudeAtual
-  ];
+  document.getElementById("resultados").innerHTML =
+    "A pesquisar...";
 
-  pontosRota = [pontoReferencia];
+  try {
+    const url =
+      "https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=ao&q=" +
+      encodeURIComponent(pesquisa);
 
-  if (linhaRota) {
-    mapa.removeLayer(linhaRota);
-  }
+    const resposta = await fetch(url);
+    const dados = await resposta.json();
 
-  linhaRota = L.polyline(pontosRota, {
-    color: "#48b8ff",
-    weight: 5
-  }).addTo(mapa);
+    const resultados = document.getElementById("resultados");
+    resultados.innerHTML = "";
 
-  corridaAtiva = true;
-
-  document.getElementById("status").textContent =
-    "VIGILÂNCIA ATIVA";
-
-  document.getElementById("protecao").textContent =
-    "A acompanhar o movimento a partir do ponto inicial. A rota real ainda não está carregada.";
-
-}
-
-// VERIFICAR PERCURSO
-
-function verificarPercurso(posicao) {
-
-  if (!pontoReferencia) return;
-
-  pontosRota.push(posicao);
-
-  linhaRota.setLatLngs(pontosRota);
-
-  const distancia = mapa.distance(
-    pontoReferencia,
-    posicao
-  );
-
-  document.getElementById("protecao").textContent =
-    "Distância desde o início: " +
-    Math.round(distancia) + " metros.";
-
-  // Esta verificação apenas mede a distância
-  // em linha reta desde o ponto inicial.
-  // Não representa deteção de desvio de uma rota real.
-
-  if (distancia > 500) {
-
-    document.getElementById("status").textContent =
-      "ATENÇÃO: deslocação superior a 500 metros.";
-
-    document.getElementById("protecao").textContent =
-      "O veículo afastou-se mais de 500 metros do ponto inicial.";
-
-    const agora = Date.now();
-
-    if (agora - ultimoAlerta > 30000) {
-
-      alert(
-        "APITA ALERTA: deslocação superior a 500 metros do ponto inicial."
-      );
-
-      ultimoAlerta = agora;
+    if (!dados.length) {
+      resultados.textContent = "Nenhum local encontrado.";
+      return;
     }
 
+    dados.forEach(function(item) {
+      const botao = document.createElement("button");
+      botao.textContent = item.display_name;
+
+      botao.onclick = function() {
+        definirDestino(
+          item.lat,
+          item.lon,
+          item.display_name
+        );
+        resultados.innerHTML = "";
+      };
+
+      resultados.appendChild(botao);
+    });
+
+  } catch (erro) {
+    document.getElementById("resultados").textContent =
+      "Erro na pesquisa. Verifica a internet e tenta novamente.";
+  }
+}
+
+async function calcularRota() {
+  if (latitude === null || longitude === null) {
+    alert("Ativa primeiro o GPS.");
+    return;
   }
 
-}
+  if (!destino) {
+    alert("Escolhe primeiro um destino.");
+    return;
+  }
 
-// PARAR VIGILÂNCIA
+  document.getElementById("destinoStatus").textContent =
+    "A calcular rota e duração...";
 
-function pararVigilancia() {
+  try {
+    const url =
+      "https://router.project-osrm.org/route/v1/driving/" +
+      longitude + "," + latitude + ";" +
+      destino.lon + "," + destino.lat +
+      "?overview=full&geometries=geojson";
 
-  corridaAtiva = false;
+    const resposta = await fetch(url);
 
-  document.getElementById("status").textContent =
-    "Vigilância interrompida.";
+    if (!resposta.ok) {
+      throw new Error("Erro no serviço de rotas");
+    }
 
-  document.getElementById("protecao").textContent =
-    "A monitorização do percurso foi interrompida.";
+    const dados = await resposta.json();
 
-}
+    if (dados.code !== "Ok" || !dados.routes.length) {
+      throw new Error("Rota não encontrada");
+    }
 
-// SOS
+    const rota = dados.routes[0];
 
-function emergencia() {
+    duracaoEstimada = Math.ceil(rota.duration / 60);
+    distanciaDestino = rota.distance;
 
-  if (latitudeAtual !== null) {
-
-    const mensagem =
-      "EMERGÊNCIA APITA ALERTA\n" +
-      "Localização: https://maps.google.com/?q=" +
-      latitudeAtual + "," + longitudeAtual;
-
-    document.getElementById("status").textContent =
-      "PEDIDO DE EMERGÊNCIA ACIONADO";
-
-    alert(
-      "A tua localização está preparada para partilha:\n\n" +
-      mensagem +
-      "\n\nEsta versão ainda não envia o alerta automaticamente."
+    const distanciaKm = (rota.distance / 1000).toFixed(2);
+    const margem = Number(
+      document.getElementById("margem").value
     );
 
+    if (linhaPlaneada) {
+      mapa.removeLayer(linhaPlaneada);
+    }
+
+    linhaPlaneada = L.geoJSON(rota.geometry, {
+      style: {
+        color: "#168ce0",
+        weight: 6,
+        opacity: 0.9
+      }
+    }).addTo(mapa);
+
+    mapa.fitBounds(
+      linhaPlaneada.getBounds(),
+      { padding: [30, 30] }
+    );
+
+    document.getElementById("distancia").textContent =
+      "Distância da rota: " + distanciaKm + " km";
+
+    document.getElementById("tempoEstimado").textContent =
+      "Tempo estimado: " + duracaoEstimada + " minutos";
+
+    document.getElementById("tempoLimite").textContent =
+      "Tempo máximo com margem: " +
+      (duracaoEstimada + margem) + " minutos";
+
+    document.getElementById("destinoStatus").textContent =
+      "Rota calculada com sucesso. Podes iniciar a viagem.";
+
+  } catch (erro) {
+    document.getElementById("destinoStatus").textContent =
+      "Não foi possível calcular a rota. Tenta novamente.";
+
+    document.getElementById("tempoEstimado").textContent =
+      "Tempo estimado indisponível.";
+  }
+}
+
+function iniciarViagem() {
+  if (latitude === null) {
+    alert("Ativa primeiro o GPS.");
+    return;
+  }
+
+  if (!destino) {
+    alert("Escolhe um destino.");
+    return;
+  }
+
+  if (!duracaoEstimada || distanciaDestino === null) {
+    alert("Calcula primeiro a rota.");
+    return;
+  }
+
+  if (viagemAtiva) return;
+
+  const margem = Number(
+    document.getElementById("margem").value
+  );
+
+  tempoRestante = (duracaoEstimada + margem) * 60;
+
+  viagemAtiva = true;
+  alertaTempoMostrado = false;
+  leiturasChegada = 0;
+
+  document.getElementById("estadoViagem").textContent =
+    "Viagem em monitorização.";
+
+  atualizarContador();
+
+  intervalo = setInterval(function() {
+    if (!viagemAtiva) return;
+
+    tempoRestante--;
+    atualizarContador();
+
+    if (tempoRestante <= 0 && !alertaTempoMostrado) {
+      alertaTempoMostrado = true;
+
+      document.getElementById("estadoViagem").textContent =
+        "Tempo previsto ultrapassado. Confirma a tua segurança.";
+
+      const seguro = confirm(
+        "O tempo previsto terminou. Estás em segurança?"
+      );
+
+      if (seguro) {
+        document.getElementById("estadoViagem").textContent =
+          "Motorista confirmou que está em segurança.";
+        pararViagem();
+      } else {
+        document.getElementById("estadoViagem").textContent =
+          "Atenção: utiliza o botão SOS se estiveres em perigo.";
+      }
+    }
+  }, 1000);
+}
+
+function atualizarContador() {
+  const minutos = Math.floor(tempoRestante / 60);
+  const segundos = tempoRestante % 60;
+
+  document.getElementById("contador").textContent =
+    String(minutos).padStart(2, "0") + ":" +
+    String(segundos).padStart(2, "0");
+}
+
+function verificarChegada() {
+  if (!viagemAtiva || !destino || !mapa) return;
+
+  const distancia = mapa.distance(
+    [latitude, longitude],
+    [destino.lat, destino.lon]
+  );
+
+  if (distancia <= 35) {
+    leiturasChegada++;
   } else {
-
-    alert(
-      "Ativa o GPS antes de utilizar o SOS."
-    );
-
+    leiturasChegada = 0;
   }
 
+  if (leiturasChegada >= 3) {
+    document.getElementById("estadoViagem").textContent =
+      "Destino alcançado. Monitorização terminada automaticamente.";
+
+    pararViagem();
+  }
 }
 
+function pararViagem() {
+  viagemAtiva = false;
+
+  if (intervalo) {
+    clearInterval(intervalo);
+    intervalo = null;
+  }
+
+  document.getElementById("contador").textContent = "--:--";
+  document.getElementById("estadoViagem").textContent +=
+    " Monitorização parada.";
+}
+
+function acionarSOS() {
+  if (latitude === null || longitude === null) {
+    document.getElementById("sosStatus").textContent =
+      "Sem localização GPS. Ativa o GPS primeiro.";
+    return;
+  }
+
+  const link =
+    "https://www.google.com/maps?q=" +
+    latitude + "," + longitude;
+
+  const mensagem =
+    "SOS - APITA ALERTA. Preciso de ajuda. " +
+    "A minha localização: " + link;
+
+  document.getElementById("sosStatus").innerHTML =
+    "Localização preparada: <a href='" + link +
+    "' target='_blank' style='color:#48b8ff'>ABRIR NO MAPA</a>";
+
+  if (navigator.share) {
+    navigator.share({
+      title: "SOS - APITA ALERTA",
+      text: mensagem
+    }).catch(function() {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(mensagem)
+      .then(function() {
+        alert("Mensagem SOS copiada. Podes enviá-la ao teu contacto de emergência.");
+      })
+      .catch(function() {
+        alert(mensagem);
+      });
+  } else {
+    alert(mensagem);
+  }
+}
+
+iniciarMapa();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("service-worker.js")
+      .catch(function(erro) {
+        console.log("Service worker indisponível:", erro);
+      });
+  });
+}
 </script>
 
 </body>
