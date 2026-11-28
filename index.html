@@ -5,82 +5,195 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101c35">
+
   <title>APITA ALERTA</title>
-  <link rel="manifest" href="manifest.json">
+
+  <link rel="manifest" href="./manifest.json">
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #101c35;
       color: white;
     }
+
     header {
       padding: 28px 20px;
       text-align: center;
       background: #17294b;
     }
-    header h1 { margin: 0; color: #48b8ff; }
-    main { padding: 22px; max-width: 500px; margin: auto; }
+
+    header h1 {
+      margin: 0;
+      color: #48b8ff;
+      font-size: 29px;
+    }
+
+    header p {
+      color: #d4e2f5;
+    }
+
+    main {
+      padding: 22px;
+      max-width: 500px;
+      margin: auto;
+    }
+
     .card {
       background: #1c3154;
       padding: 20px;
       border-radius: 15px;
       margin-bottom: 18px;
     }
-    .status { color: #ffd166; font-weight: bold; }
+
+    .card h2 {
+      font-size: 19px;
+    }
+
+    .status {
+      color: #ffd166;
+      font-weight: bold;
+    }
+
     button {
       width: 100%;
       border: 0;
       padding: 16px;
       border-radius: 10px;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: bold;
       cursor: pointer;
+      margin-top: 10px;
     }
-    .gps { background: #1688d4; color: white; }
-    .sos { background: #e53945; color: white; margin-top: 12px; }
-    footer { text-align: center; color: #aab8cf; padding: 20px; }
+
+    .gps {
+      background: #1688d4;
+      color: white;
+    }
+
+    .sos {
+      background: #e53945;
+      color: white;
+    }
+
+    .info {
+      color: #c7d5e9;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      color: #aab8cf;
+      padding: 20px;
+    }
   </style>
 </head>
+
 <body>
+
   <header>
     <h1>APITA ALERTA</h1>
     <p>Segurança inteligente para motoristas</p>
   </header>
 
   <main>
+
     <div class="card">
       <h2>Estado de segurança</h2>
-      <p class="status" id="status">Aguardando início da monitorização</p>
+      <p class="status" id="status">
+        Sistema pronto para iniciar
+      </p>
     </div>
 
     <div class="card">
       <h2>Monitorização GPS</h2>
-      <p id="gps">GPS ainda não iniciado</p>
+
+      <p id="gps">
+        GPS ainda não iniciado
+      </p>
+
       <button class="gps" onclick="iniciarGPS()">
-        INICIAR GPS
+        INICIAR MONITORIZAÇÃO
       </button>
     </div>
 
     <div class="card">
       <h2>Emergência</h2>
-      <p>Em caso de perigo, utiliza o botão de emergência.</p>
+
+      <p>
+        Utiliza esta opção quando precisares de ajuda.
+      </p>
+
       <button class="sos" onclick="emergencia()">
         SOS — EMERGÊNCIA
       </button>
+
+      <p class="info">
+        Esta versão é demonstrativa. O SOS ainda não
+        envia alertas para contactos ou centrais.
+      </p>
     </div>
+
+    <div class="card">
+      <h2>Sobre a APITA ALERTA</h2>
+
+      <p>
+        Uma solução tecnológica dedicada à segurança
+        e proteção dos motoristas de táxi por aplicativo.
+      </p>
+
+      <p class="info">
+        APITA – MOTORISTA PRONTO
+      </p>
+    </div>
+
   </main>
 
-  <footer>APITA – MOTORISTA PRONTO</footer>
+  <footer>
+    APITA ALERTA © 2026
+  </footer>
 
   <script>
+
     let vigilancia = null;
 
+    // REGISTO DO SISTEMA OFFLINE
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+
+        navigator.serviceWorker.register("./service-worker.js")
+          .then(() => {
+            console.log("APITA: sistema offline preparado");
+          })
+          .catch(error => {
+            console.log("Erro no sistema offline:", error);
+          });
+
+      });
+    }
+
+    // INICIAR MONITORIZAÇÃO GPS
+
     function iniciarGPS() {
+
       if (!navigator.geolocation) {
+
         document.getElementById("gps").textContent =
           "GPS não suportado neste dispositivo.";
+
+        return;
+      }
+
+      if (vigilancia !== null) {
+        document.getElementById("status").textContent =
+          "Monitorização já está ativa.";
         return;
       }
 
@@ -88,32 +201,56 @@
         "A solicitar acesso à localização...";
 
       vigilancia = navigator.geolocation.watchPosition(
-        pos => {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
+
+        position => {
+
+          const latitude = position.coords.latitude;
+          const longitude = position.coords.longitude;
 
           document.getElementById("gps").textContent =
-            "Latitude: " + lat.toFixed(5) +
-            " | Longitude: " + lon.toFixed(5);
+            "Latitude: " + latitude.toFixed(5) +
+            " | Longitude: " + longitude.toFixed(5);
 
           document.getElementById("status").textContent =
-            "GPS ativo neste ecrã";
+            "Localização recebida com sucesso.";
+
         },
-        erro => {
+
+        error => {
+
           document.getElementById("gps").textContent =
-            "Não foi possível obter GPS. Verifica as permissões.";
+            "Não foi possível obter a localização.";
+
           document.getElementById("status").textContent =
-            "GPS indisponível";
+            "Verifica a permissão de localização.";
+
         },
-        { enableHighAccuracy: true }
+
+        {
+          enableHighAccuracy: true,
+          maximumAge: 5000,
+          timeout: 15000
+        }
+
       );
+
     }
+
+    // BOTÃO DE EMERGÊNCIA DEMONSTRATIVO
 
     function emergencia() {
+
       document.getElementById("status").textContent =
-        "EMERGÊNCIA SOLICITADA — contactar apoio!";
-      alert("Emergência solicitada. Esta versão ainda não envia alertas.");
+        "PEDIDO DE EMERGÊNCIA ACIONADO";
+
+      alert(
+        "APITA ALERTA: pedido de emergência acionado. " +
+        "Esta versão ainda não envia notificações."
+      );
+
     }
+
   </script>
+
 </body>
 </html>
