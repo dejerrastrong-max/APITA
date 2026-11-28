@@ -156,31 +156,6 @@
   <div id="mapa"></div>
 
   <section class="painel">
-    <h3>Teste de distância</h3>
-
-    <p class="pequeno">
-      Escolhe uma distância para criar automaticamente
-      um destino próximo da tua localização atual.
-    </p>
-
-    <label>Distância do teste</label>
-
-    <select id="distanciaTeste">
-      <option value="20">20 metros</option>
-      <option value="30">30 metros</option>
-      <option value="50">50 metros</option>
-    </select>
-
-    <button class="azul" onclick="criarDestinoTeste()">
-      CRIAR DESTINO DE TESTE
-    </button>
-
-    <div class="info" id="resultadoDistancia">
-      Ainda não foi criado um destino de teste.
-    </div>
-  </section>
-
-  <section class="painel">
     <h3>Escolher outro destino</h3>
 
     <label>Pesquisar local</label>
@@ -296,11 +271,6 @@ let leiturasChegada = 0;
 let escolhaMapaAtiva = false;
 let alertaTempoMostrado = false;
 
-let destinoDeTeste = false;
-let distanciaTesteAtual = 0;
-let latitudeInicialViagem = null;
-let longitudeInicialViagem = null;
-
 function iniciarMapa() {
   mapa = L.map("mapa").setView([-8.8383, 13.2344], 15);
 
@@ -317,8 +287,7 @@ function iniciarMapa() {
     definirDestino(
       evento.latlng.lat,
       evento.latlng.lng,
-      "Ponto escolhido no mapa",
-      false
+      "Ponto escolhido no mapa"
     );
 
     escolhaMapaAtiva = false;
@@ -396,14 +365,12 @@ function iniciarGPS() {
   );
 }
 
-function definirDestino(lat, lon, nome, teste) {
+function definirDestino(lat, lon, nome) {
   destino = {
     lat: Number(lat),
     lon: Number(lon),
     nome: nome
   };
-
-  destinoDeTeste = Boolean(teste);
 
   if (marcadorDestino) {
     mapa.removeLayer(marcadorDestino);
@@ -435,41 +402,6 @@ function definirDestino(lat, lon, nome, teste) {
 
   document.getElementById("tempoEstimado").textContent =
     "Tempo estimado: por calcular.";
-
-  document.getElementById("resultadoDistancia").textContent =
-    "Distância atual até ao destino: " +
-    distancia.toFixed(1) + " metros.";
-}
-
-function criarDestinoTeste() {
-  if (latitude === null || longitude === null) {
-    alert("Ativa primeiro o GPS.");
-    return;
-  }
-
-  const metros = Number(
-    document.getElementById("distanciaTeste").value
-  );
-
-  // Criar um ponto a norte da localização atual.
-  const novaLatitude = latitude + (metros / 111320);
-  const novaLongitude = longitude;
-
-  distanciaTesteAtual = metros;
-
-  definirDestino(
-    novaLatitude,
-    novaLongitude,
-    "Destino de teste de " + metros + " metros",
-    true
-  );
-
-  document.getElementById("resultadoDistancia").textContent =
-    "Destino criado a aproximadamente " + metros +
-    " metros da tua localização inicial, em linha reta.";
-
-  document.getElementById("destinoStatus").textContent =
-    "Destino de teste criado. Agora carrega em CALCULAR ROTA.";
 }
 
 function ativarEscolhaNoMapa() {
@@ -520,8 +452,7 @@ async function pesquisarDestino() {
         definirDestino(
           item.lat,
           item.lon,
-          item.display_name,
-          false
+          item.display_name
         );
 
         resultados.innerHTML = "";
@@ -578,9 +509,8 @@ async function calcularRota() {
 
     const rota = dados.routes[0];
 
-    // Evita usar uma rota rodoviária absurda para testes curtos.
     if (rota.distance > Math.max(500, distanciaDireta * 3)) {
-      throw new Error("Rota rodoviária inadequada para este teste");
+      throw new Error("Rota rodoviária inadequada");
     }
 
     duracaoEstimada = Math.max(
@@ -616,7 +546,6 @@ async function calcularRota() {
       "Tempo estimado: " + duracaoEstimada + " minutos.";
 
   } catch (erro) {
-    // Para destinos muito próximos, mostrar linha direta.
     if (linhaPlaneada) {
       mapa.removeLayer(linhaPlaneada);
     }
@@ -689,9 +618,6 @@ function iniciarViagem() {
 
   tempoRestante = (duracaoEstimada + margem) * 60;
 
-  latitudeInicialViagem = latitude;
-  longitudeInicialViagem = longitude;
-
   viagemAtiva = true;
   alertaTempoMostrado = false;
   leiturasChegada = 0;
@@ -742,7 +668,6 @@ function atualizarContador() {
 function verificarChegada(precisao) {
   if (!viagemAtiva || !destino) return;
 
-  // Evitar confiar em leituras GPS muito imprecisas.
   if (precisao > 40) {
     leiturasChegada = 0;
     return;
@@ -755,31 +680,7 @@ function verificarChegada(precisao) {
     destino.lon
   );
 
-  let chegouPerto = false;
-
-  if (destinoDeTeste) {
-    const distanciaPercorrida = distanciaEntre(
-      latitudeInicialViagem,
-      longitudeInicialViagem,
-      latitude,
-      longitude
-    );
-
-    const limiteChegada = 12;
-    const movimentoMinimo = Math.max(
-      8,
-      distanciaTesteAtual * 0.4
-    );
-
-    chegouPerto =
-      distancia <= limiteChegada &&
-      distanciaPercorrida >= movimentoMinimo;
-
-  } else {
-    chegouPerto = distancia <= 35;
-  }
-
-  if (chegouPerto) {
+  if (distancia <= 35) {
     leiturasChegada++;
   } else {
     leiturasChegada = 0;
