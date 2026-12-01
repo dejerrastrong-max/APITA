@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -6,683 +5,292 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101c35">
 <title>APITA ALERTA</title>
+</head>
+<body>
+<header><h1>APITA ALERTA</h1><p>Segurança inteligente para motoristas</p></header>
+<main>
+<section class="card">
+<h2>Estado de segurança</h2><p class="status" id="status">Sistema pronto para iniciar</p>
+</section>
+<section class="card">
+<h2>Monitorização GPS</h2><p id="gps">GPS ainda não iniciado</p>
+<div id="mapa" aria-label="Mapa de localização e percurso GPS"></div>
+<p class="info">O mapa mostra a posição e desenha o percurso em linha azul. É necessária Internet para carregar as ruas.</p>
+<button id="seguir" class="secundario">CENTRAR NO VEÍCULO: ATIVO</button>
+<p class="data" id="latitude">Latitude: --</p>
+<p class="data" id="longitude">Longitude: --</p>
+<p id="accuracy">Precisão: --</p><p id="speed">Velocidade: --</p><p id="updated">Última atualização: --</p>
+<button id="start">INICIAR MONITORIZAÇÃO</button>
+<button id="stop" class="stop" hidden>PARAR MONITORIZAÇÃO</button>
+<button id="limparPercurso" class="secundario">LIMPAR PERCURSO DO MAPA</button>
+</section>
+<section class="card">
+<h2>Contactos de emergência</h2><p>Adiciona até 5 números que receberão o teu alerta SOS.</p>
+<div id="listaContactos"></div><p class="contador" id="contador">0 de 5 contactos cadastrados</p>
+<button class="adicionar" id="adicionarContacto">+ ADICIONAR CONTACTO</button>
+<p class="info">Os números são guardados automaticamente neste telemóvel. Utiliza o indicativo do país, por exemplo +244, quando necessário.</p>
+</section>
+<section class="card">
+<h2>Emergência</h2><p>Utiliza esta opção quando precisares de ajuda.</p>
+<button class="sos" id="botaoSOS">SOS — EMERGÊNCIA</button>
+<p class="info">O sistema prepara uma mensagem SMS normal para os contactos cadastrados, incluindo a localização GPS e o link do Google Maps. Deves confirmar o envio na aplicação de mensagens.</p>
+</section>
+<section class="card"><h2>Sobre a APITA ALERTA</h2><p>Proteção e segurança para motoristas de táxi por aplicativo.</p></section>
+</main>
+<footer>APITA ALERTA © 2026</footer>
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- background:#101c35;
- color:white;
- font-family:Arial,sans-serif;
-}
-
-header{
- background:#17294b;
- padding:30px 15px;
- text-align:center;
-}
-
+body{margin:0;background:#101c35;color:white;font-family:Arial,sans-serif}
+header{background:#17294b;padding:25px 15px;text-align:center}
 header h1{color:#48b8ff}
-
-main{
- max-width:520px;
- margin:auto;
- padding:20px;
-}
-
-.card{
- background:#1c3154;
- padding:22px;
- border-radius:18px;
- margin-bottom:20px;
-}
-
-.status{
- color:#ffd166;
- font-weight:bold;
-}
-
-button{
- width:100%;
- padding:17px;
- border:0;
- border-radius:12px;
- margin-top:12px;
- font-size:16px;
- font-weight:bold;
- color:white;
- background:#1688d4;
- cursor:pointer;
-}
-
-.stop{background:#596579}
-.sos{background:#e53945}
-
-.info{
- color:#b9cbe2;
- font-size:13px;
- line-height:1.6;
-}
-
-.data{
- color:#48d5ff;
- overflow-wrap:anywhere;
-}
-
-footer{
- text-align:center;
- padding:20px;
- color:#9eacc4;
-}
-
-.contacto{
- display:flex;
- gap:8px;
- align-items:center;
- margin-top:12px;
-}
-
-.contacto input{
- flex:1;
- min-width:0;
- padding:14px;
- border:1px solid #496384;
- border-radius:10px;
- background:#101c35;
- color:white;
- font-size:16px;
-}
-
-.contacto input::placeholder{
- color:#9eacc4;
-}
-
-.remover{
- width:48px;
- min-width:48px;
- padding:12px 5px;
- margin:0;
- background:#a9323c;
-}
-
-.adicionar{
- background:#247cba;
-}
-
-.contador{
- color:#48d5ff;
- font-size:13px;
- margin-top:12px;
-}
-
-button:disabled{
- opacity:.5;
-}
+main{max-width:600px;margin:auto;padding:18px}
+.card{background:#1c3154;padding:20px;border-radius:18px;margin-bottom:18px}
+.status{color:#ffd166;font-weight:bold}
+button{width:100%;padding:16px;border:0;border-radius:12px;margin-top:12px;font-size:15px;font-weight:bold;color:white;background:#1688d4;cursor:pointer}
+button:disabled{opacity:.5}
+.stop{background:#596579}.sos{background:#e53945}.adicionar{background:#247cba}.secundario{background:#355477}
+.info{color:#b9cbe2;font-size:13px;line-height:1.6}
+.data{color:#48d5ff;overflow-wrap:anywhere}
+#mapa{width:100%;height:320px;border-radius:14px;overflow:hidden;background:#dce5ed;margin-top:15px;z-index:1}
+footer{text-align:center;padding:20px;color:#9eacc4}
+.contacto{display:flex;gap:8px;align-items:center;margin-top:12px}
+.contacto input{flex:1;min-width:0;padding:14px;border:1px solid #496384;border-radius:10px;background:#101c35;color:white;font-size:16px}
+.remover{width:48px;min-width:48px;padding:12px 5px;margin:0;background:#a9323c}
+.contador{color:#48d5ff;font-size:13px;margin-top:12px}
+.leaflet-container{font-family:Arial,sans-serif}
 </style>
-</head>
 
-<body>
+<script type="module">
+import { Geolocation } from '@capacitor/geolocation';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
-<header>
-<h1>APITA ALERTA</h1>
-<p>Segurança inteligente para motoristas</p>
-</header>
+const mapa = L.map('mapa').setView([-8.839,13.289],13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19,
+  attribution:'&copy; OpenStreetMap'
+}).addTo(mapa);
 
-<main>
+let marcador=null;
+let linhaPercurso=L.polyline([],{color:'#087cff',weight:6,opacity:0.9}).addTo(mapa);
+let pontosPercurso=[];
+let seguirVeiculo=true;
+let primeiraLocalizacao=true;
+let vigilancia=null;
+let ultimaLocalizacao=null;
+const statusEl=document.getElementById('status');
+const gpsEl=document.getElementById('gps');
+const CHAVE_CONTACTOS='apita_alerta_contactos_v1';
+let contactos=[];
 
-<div class="card">
-<h2>Estado de segurança</h2>
-<p class="status" id="status">
-Sistema pronto para iniciar
-</p>
-</div>
+function atualizarMapa(position){
+  const coordenada=[position.coords.latitude,position.coords.longitude];
+  if(!marcador){
+    marcador=L.circleMarker(coordenada,{
+      radius:9,color:'#ffffff',weight:3,fillColor:'#087cff',fillOpacity:1
+    }).addTo(mapa).bindPopup('Posição atual do veículo');
+  }else{marcador.setLatLng(coordenada);}
+  pontosPercurso.push(coordenada);
+  linhaPercurso.setLatLngs(pontosPercurso);
+  if(primeiraLocalizacao){mapa.setView(coordenada,16);primeiraLocalizacao=false;}
+  else if(seguirVeiculo){mapa.panTo(coordenada);}
+  setTimeout(()=>mapa.invalidateSize(),100);
+}
 
-<div class="card">
+document.getElementById('seguir').addEventListener('click',()=>{
+  seguirVeiculo=!seguirVeiculo;
+  document.getElementById('seguir').textContent=seguirVeiculo
+    ?'CENTRAR NO VEÍCULO: ATIVO':'CENTRAR NO VEÍCULO: DESATIVADO';
+  if(seguirVeiculo&&marcador){mapa.panTo(marcador.getLatLng());}
+});
 
-<h2>Monitorização GPS</h2>
-
-<p id="gps">GPS ainda não iniciado</p>
-
-<p class="data" id="latitude">Latitude: --</p>
-<p class="data" id="longitude">Longitude: --</p>
-<p id="accuracy">Precisão: --</p>
-<p id="speed">Velocidade: --</p>
-<p id="updated">Última atualização: --</p>
-
-<button id="start" onclick="iniciarGPS()">
-INICIAR MONITORIZAÇÃO
-</button>
-
-<button id="stop" class="stop"
-onclick="pararGPS()" hidden>
-PARAR MONITORIZAÇÃO
-</button>
-
-</div>
-
-<!-- CONTACTOS DE EMERGÊNCIA -->
-
-<div class="card">
-
-<h2>Contactos de emergência</h2>
-
-<p>
-Adiciona até 5 números que receberão o teu alerta SOS.
-</p>
-
-<div id="listaContactos"></div>
-
-<p class="contador" id="contador">
-0 de 5 contactos cadastrados
-</p>
-
-<button class="adicionar"
-id="adicionarContacto"
-onclick="adicionarContacto()">
-+ ADICIONAR CONTACTO
-</button>
-
-<p class="info">
-Os números são guardados automaticamente neste
-telemóvel. Utiliza o indicativo do país, por exemplo
-+244, quando necessário.
-</p>
-
-</div>
-
-<!-- EMERGÊNCIA -->
-
-<div class="card">
-
-<h2>Emergência</h2>
-
-<p>
-Utiliza esta opção quando precisares de ajuda.
-</p>
-
-<button class="sos" id="botaoSOS"
-onclick="emergencia()">
-SOS — EMERGÊNCIA
-</button>
-
-<p class="info">
-O sistema prepara uma mensagem SMS normal para os
-contactos cadastrados, incluindo a localização GPS
-e o link do Google Maps. Deves confirmar o envio
-na aplicação de mensagens.
-</p>
-
-</div>
-
-<div class="card">
-
-<h2>Sobre a APITA ALERTA</h2>
-
-<p>
-Proteção e segurança para motoristas de táxi
-por aplicativo.
-</p>
-
-</div>
-
-</main>
-
-<footer>
-APITA ALERTA © 2026
-</footer>
-
-<script>
-
-let vigilancia = null;
-let ultimaLocalizacao = null;
-
-const statusEl = document.getElementById("status");
-const gpsEl = document.getElementById("gps");
-
-const CHAVE_CONTACTOS = "apita_alerta_contactos_v1";
-
-let contactos = [];
-
-
-// CARREGAR CONTACTOS GUARDADOS
+document.getElementById('limparPercurso').addEventListener('click',()=>{
+  pontosPercurso=[];
+  linhaPercurso.setLatLngs([]);
+  primeiraLocalizacao=true;
+  if(marcador){mapa.removeLayer(marcador);marcador=null;}
+  gpsEl.textContent=vigilancia?'GPS ativo. Percurso do mapa limpo.':'Percurso do mapa limpo.';
+});
 
 function carregarContactos(){
-
- try{
-  const guardados = JSON.parse(
-   localStorage.getItem(CHAVE_CONTACTOS) || "[]"
-  );
-
-  contactos = Array.isArray(guardados)
-   ? guardados.slice(0,5)
-   : [];
-
- }catch(e){
-
-  contactos = [];
-
- }
-
- renderizarContactos();
+  try{
+    const guardados=JSON.parse(localStorage.getItem(CHAVE_CONTACTOS)||'[]');
+    contactos=Array.isArray(guardados)?guardados.slice(0,5):[];
+  }catch(e){contactos=[];}
+  renderizarContactos();
 }
-
-
-// GUARDAR CONTACTOS
 
 function guardarContactos(){
-
- const campos = document.querySelectorAll(
-  ".numeroContacto"
- );
-
- contactos = Array.from(campos)
-  .map(campo => campo.value.trim())
-  .filter(numero => numero !== "")
-  .slice(0,5);
-
- localStorage.setItem(
-  CHAVE_CONTACTOS,
-  JSON.stringify(contactos)
- );
-
- atualizarContador();
+  const campos=document.querySelectorAll('.numeroContacto');
+  contactos=Array.from(campos).map(c=>c.value.trim()).filter(n=>n!=='').slice(0,5);
+  localStorage.setItem(CHAVE_CONTACTOS,JSON.stringify(contactos));
+  atualizarContador();
 }
-
-
-// MOSTRAR CONTACTOS
 
 function renderizarContactos(){
-
- const lista = document.getElementById(
-  "listaContactos"
- );
-
- lista.innerHTML = "";
-
- contactos.forEach((numero, indice)=>{
-
-  const linha = document.createElement("div");
-  linha.className = "contacto";
-
-  const input = document.createElement("input");
-
-  input.type = "tel";
-  input.className = "numeroContacto";
-  input.placeholder = "Ex.: +244 9XXXXXXXX";
-  input.value = numero;
-  input.setAttribute(
-   "aria-label",
-   "Número de emergência " + (indice+1)
-  );
-
-  input.addEventListener("input", guardarContactos);
-
-  const remover = document.createElement("button");
-
-  remover.type = "button";
-  remover.className = "remover";
-  remover.textContent = "X";
-  remover.title = "Eliminar contacto";
-
-  remover.onclick = function(){
-
-   guardarContactos();
-
-   contactos.splice(indice,1);
-
-   localStorage.setItem(
-    CHAVE_CONTACTOS,
-    JSON.stringify(contactos)
-   );
-
-   renderizarContactos();
-  };
-
-  linha.appendChild(input);
-  linha.appendChild(remover);
-
-  lista.appendChild(linha);
-
- });
-
- atualizarContador();
+  const lista=document.getElementById('listaContactos');
+  lista.innerHTML='';
+  contactos.forEach((numero,indice)=>{
+    const linha=document.createElement('div');linha.className='contacto';
+    const input=document.createElement('input');
+    input.type='tel';input.className='numeroContacto';
+    input.placeholder='Ex.: +244 9XXXXXXXX';input.value=numero;
+    input.setAttribute('aria-label','Número de emergência '+(indice+1));
+    input.addEventListener('input',guardarContactos);
+    const remover=document.createElement('button');
+    remover.type='button';remover.className='remover';remover.textContent='X';
+    remover.title='Eliminar contacto';
+    remover.addEventListener('click',()=>{
+      guardarContactos();contactos.splice(indice,1);
+      localStorage.setItem(CHAVE_CONTACTOS,JSON.stringify(contactos));
+      renderizarContactos();
+    });
+    linha.appendChild(input);linha.appendChild(remover);lista.appendChild(linha);
+  });
+  atualizarContador();
 }
-
-
-// CONTADOR
 
 function atualizarContador(){
-
- document.getElementById("contador").textContent =
-  contactos.length + " de 5 contactos cadastrados";
-
- document.getElementById("adicionarContacto").disabled =
-  contactos.length >= 5;
-
+  document.getElementById('contador').textContent=contactos.length+' de 5 contactos cadastrados';
+  document.getElementById('adicionarContacto').disabled=contactos.length>=5;
 }
-
-
-// ADICIONAR CONTACTO
 
 function adicionarContacto(){
-
- guardarContactos();
-
- if(contactos.length >= 5){
-
-  alert("Já atingiste o limite de 5 contactos.");
-
-  return;
- }
-
- contactos.push("");
-
- renderizarContactos();
-
- const campos = document.querySelectorAll(
-  ".numeroContacto"
- );
-
- campos[campos.length-1].focus();
-
+  guardarContactos();
+  if(contactos.length>=5){alert('Já atingiste o limite de 5 contactos.');return;}
+  contactos.push('');renderizarContactos();
+  const campos=document.querySelectorAll('.numeroContacto');
+  campos[campos.length-1].focus();
 }
 
-
-// INICIAR GPS
-
-function iniciarGPS(){
-
- if(!navigator.geolocation){
-
-  statusEl.textContent = "GPS não suportado.";
-  return;
- }
-
- if(vigilancia !== null){
-
-  statusEl.textContent = "GPS já está ativo.";
-  return;
- }
-
- statusEl.textContent =
-  "A solicitar autorização GPS...";
-
- gpsEl.textContent =
-  "A procurar localização...";
-
- vigilancia = navigator.geolocation.watchPosition(
-
-  function(position){
-
-   ultimaLocalizacao = position;
-
-   const c = position.coords;
-
-   document.getElementById("latitude").textContent =
-    "Latitude: " + c.latitude.toFixed(6);
-
-   document.getElementById("longitude").textContent =
-    "Longitude: " + c.longitude.toFixed(6);
-
-   document.getElementById("accuracy").textContent =
-    "Precisão: " + Math.round(c.accuracy) + " metros";
-
-   document.getElementById("speed").textContent =
-    "Velocidade: " +
-    (c.speed === null
-     ? "Indisponível"
-     : (c.speed*3.6).toFixed(1) + " km/h");
-
-   document.getElementById("updated").textContent =
-    "Última atualização: " +
-    new Date(position.timestamp).toLocaleTimeString();
-
-   gpsEl.textContent =
-    "GPS ativo e localização recebida.";
-
-   statusEl.textContent =
-    "Monitorização em funcionamento.";
-
-   document.getElementById("start").hidden = true;
-   document.getElementById("stop").hidden = false;
-
-  },
-
-  function(error){
-
-   const mensagens = {
-    1:"Permissão de localização recusada.",
-    2:"Localização indisponível. Verifica o GPS.",
-    3:"Tempo de espera esgotado. Tenta novamente."
-   };
-
-   statusEl.textContent =
-    mensagens[error.code] || "Erro ao obter localização.";
-
-   gpsEl.textContent =
-    "GPS sem localização.";
-
-   if(vigilancia !== null){
-
-    navigator.geolocation.clearWatch(vigilancia);
-    vigilancia = null;
-
-   }
-
-   document.getElementById("start").hidden = false;
-   document.getElementById("stop").hidden = true;
-
-  },
-
-  {
-   enableHighAccuracy:true,
-   maximumAge:2000,
-   timeout:20000
+async function pedirPermissaoGPS(){
+  try{
+    let permissoes=await Geolocation.checkPermissions();
+    if(permissoes.location==='granted'||permissoes.coarseLocation==='granted'){return true;}
+    statusEl.textContent='A solicitar autorização GPS...';
+    permissoes=await Geolocation.requestPermissions();
+    if(permissoes.location==='granted'||permissoes.coarseLocation==='granted'){return true;}
+    statusEl.textContent='Permissão de localização recusada.';
+    gpsEl.textContent='Autoriza a localização nas definições do Android.';
+    return false;
+  }catch(error){
+    console.error('Erro de permissão:',error);
+    statusEl.textContent='Não foi possível solicitar a localização.';
+    gpsEl.textContent='Verifica as permissões da aplicação.';
+    return false;
   }
-
- );
-
 }
 
-
-// PARAR GPS
-
-function pararGPS(){
-
- if(vigilancia !== null){
-
-  navigator.geolocation.clearWatch(vigilancia);
-  vigilancia = null;
-
- }
-
- gpsEl.textContent = "GPS desligado.";
-
- statusEl.textContent =
-  "Monitorização interrompida.";
-
- document.getElementById("start").hidden = false;
- document.getElementById("stop").hidden = true;
-
+async function iniciarGPS(){
+  if(vigilancia!==null){statusEl.textContent='GPS já está ativo.';return;}
+  const start=document.getElementById('start');
+  start.disabled=true;
+  statusEl.textContent='A verificar autorização GPS...';
+  gpsEl.textContent='A preparar localização...';
+  const autorizado=await pedirPermissaoGPS();
+  if(!autorizado){start.disabled=false;return;}
+  try{
+    statusEl.textContent='A procurar localização...';
+    gpsEl.textContent='A aguardar sinal GPS...';
+    vigilancia=await Geolocation.watchPosition({
+      enableHighAccuracy:true,maximumAge:2000,timeout:20000
+    },(position,error)=>{
+      if(error){
+        console.error('Erro GPS:',error);
+        statusEl.textContent='Erro ao receber localização.';
+        gpsEl.textContent='Verifica o sinal GPS.';
+        return;
+      }
+      if(!position)return;
+      ultimaLocalizacao=position;
+      const c=position.coords;
+      document.getElementById('latitude').textContent='Latitude: '+c.latitude.toFixed(6);
+      document.getElementById('longitude').textContent='Longitude: '+c.longitude.toFixed(6);
+      document.getElementById('accuracy').textContent='Precisão: '+Math.round(c.accuracy)+' metros';
+      document.getElementById('speed').textContent='Velocidade: '+(c.speed===null?'Indisponível':(c.speed*3.6).toFixed(1)+' km/h');
+      document.getElementById('updated').textContent='Última atualização: '+new Date(position.timestamp).toLocaleTimeString();
+      atualizarMapa(position);
+      gpsEl.textContent='GPS ativo e localização recebida.';
+      statusEl.textContent='Monitorização em funcionamento.';
+      start.hidden=true;start.disabled=false;
+      document.getElementById('stop').hidden=false;
+    });
+  }catch(error){
+    console.error('Falha ao iniciar GPS:',error);
+    statusEl.textContent='Não foi possível iniciar o GPS.';
+    gpsEl.textContent='Verifica a localização do telemóvel.';
+    vigilancia=null;start.disabled=false;start.hidden=false;
+    document.getElementById('stop').hidden=true;
+  }
 }
 
-
-// NORMALIZAR NÚMEROS
+async function pararGPS(){
+  if(vigilancia!==null){
+    try{await Geolocation.clearWatch({id:vigilancia});}
+    catch(error){console.error('Erro ao parar GPS:',error);}
+    vigilancia=null;
+  }
+  gpsEl.textContent='GPS desligado.';
+  statusEl.textContent='Monitorização interrompida.';
+  document.getElementById('start').hidden=false;
+  document.getElementById('start').disabled=false;
+  document.getElementById('stop').hidden=true;
+}
 
 function obterNumerosValidos(){
-
- guardarContactos();
-
- const numeros = contactos
-  .map(numero => numero.replace(/[^\d+]/g,""))
-  .filter(numero => /^\+?\d{7,15}$/.test(numero));
-
- return [...new Set(numeros)];
-
+  guardarContactos();
+  const numeros=contactos.map(n=>n.replace(/[^\d+]/g,'')).filter(n=>/^\+?\d{7,15}$/.test(n));
+  return [...new Set(numeros)];
 }
-
-
-// PREPARAR MENSAGEM SOS
 
 function prepararMensagem(position){
-
- let mensagem =
-  "🚨 APITA ALERTA - EMERGÊNCIA!\n\n" +
-  "Preciso de ajuda. Este é um pedido de emergência.";
-
- if(position && position.coords){
-
-  const latitude = position.coords.latitude;
-  const longitude = position.coords.longitude;
-
-  const mapa =
-   "https://www.google.com/maps?q=" +
-   latitude + "," + longitude;
-
-  mensagem +=
-   "\n\nMinha localização atual:\n" +
-   mapa;
-
- }else{
-
-  mensagem +=
-   "\n\nNão foi possível obter a localização GPS.";
-
- }
-
- mensagem +=
-  "\n\nMensagem enviada através da APITA ALERTA.";
-
- return mensagem;
-
+  let mensagem='🚨 APITA ALERTA - EMERGÊNCIA!\n\nPreciso de ajuda. Este é um pedido de emergência.';
+  if(position&&position.coords){
+    mensagem+='\n\nMinha localização atual:\nhttps://www.google.com/maps?q='+position.coords.latitude+','+position.coords.longitude;
+  }else{mensagem+='\n\nNão foi possível obter a localização GPS.';}
+  mensagem+='\n\nMensagem enviada através da APITA ALERTA.';
+  return mensagem;
 }
-
-
-// ABRIR A APLICAÇÃO DE SMS
 
 function abrirAplicacaoSMS(position){
-
- const numeros = obterNumerosValidos();
-
- if(numeros.length === 0){
-
-  alert(
-   "Não existem contactos válidos cadastrados. " +
-   "Adiciona pelo menos um número de emergência."
-  );
-
-  return;
- }
-
- const mensagem = prepararMensagem(position);
-
- // Os destinatários são separados por vírgulas.
- // O suporte a vários destinatários depende do Android
- // e da aplicação de mensagens instalada.
-
- const destinatarios = numeros.join(",");
-
- const smsURL =
-  "sms:" + destinatarios +
-  "?body=" + encodeURIComponent(mensagem);
-
- statusEl.textContent =
-  "A preparar mensagem de emergência...";
-
- window.location.href = smsURL;
-
+  const numeros=obterNumerosValidos();
+  if(numeros.length===0){alert('Não existem contactos válidos cadastrados.');return;}
+  const mensagem=prepararMensagem(position);
+  const smsURL='sms:'+numeros.join(',')+'?body='+encodeURIComponent(mensagem);
+  statusEl.textContent='A preparar mensagem de emergência...';
+  window.location.href=smsURL;
 }
 
-
-// BOTÃO SOS
-
-function emergencia(){
-
- const numeros = obterNumerosValidos();
-
- if(numeros.length === 0){
-
-  alert(
-   "Antes de utilizar o SOS, cadastra pelo menos " +
-   "um contacto de emergência."
-  );
-
-  return;
- }
-
- const confirmar = confirm(
-  "ATENÇÃO!\n\n" +
-  "Vais preparar uma mensagem SMS para " +
-  numeros.length + " contacto(s).\n\n" +
-  "A aplicação de mensagens será aberta para " +
-  "confirmares o envio.\n\n" +
-  "Continuar?"
- );
-
- if(!confirmar){
-
-  return;
- }
-
- // Utilizar a última localização se tiver sido
- // recebida nos últimos dois minutos.
-
- if(
-  ultimaLocalizacao &&
-  Date.now() - ultimaLocalizacao.timestamp < 120000
- ){
-
-  abrirAplicacaoSMS(ultimaLocalizacao);
-  return;
-
- }
-
- // Caso não exista localização recente, procurar GPS.
-
- if(!navigator.geolocation){
-
-  abrirAplicacaoSMS(null);
-  return;
- }
-
- statusEl.textContent =
-  "A obter localização para o SOS...";
-
- navigator.geolocation.getCurrentPosition(
-
-  function(position){
-
-   ultimaLocalizacao = position;
-
-   abrirAplicacaoSMS(position);
-
-  },
-
-  function(){
-
-   // Mesmo sem GPS, permite preparar o SOS.
-
-   abrirAplicacaoSMS(null);
-
-  },
-
-  {
-   enableHighAccuracy:true,
-   timeout:15000,
-   maximumAge:0
+async function emergencia(){
+  const numeros=obterNumerosValidos();
+  if(numeros.length===0){alert('Antes de utilizar o SOS, cadastra pelo menos um contacto de emergência.');return;}
+  const confirmar=confirm('ATENÇÃO!\n\nVais preparar uma mensagem SMS para '+numeros.length+' contacto(s).\n\nA aplicação de mensagens será aberta para confirmares o envio.\n\nContinuar?');
+  if(!confirmar)return;
+  if(ultimaLocalizacao&&Date.now()-ultimaLocalizacao.timestamp<120000){
+    abrirAplicacaoSMS(ultimaLocalizacao);return;
   }
-
- );
-
+  try{
+    const autorizado=await pedirPermissaoGPS();
+    if(!autorizado){abrirAplicacaoSMS(null);return;}
+    statusEl.textContent='A obter localização para o SOS...';
+    const position=await Geolocation.getCurrentPosition({
+      enableHighAccuracy:true,timeout:15000,maximumAge:0
+    });
+    ultimaLocalizacao=position;
+    abrirAplicacaoSMS(position);
+  }catch(error){
+    console.error('Erro GPS no SOS:',error);
+    abrirAplicacaoSMS(null);
+  }
 }
 
-
-// INICIALIZAR
-
+document.getElementById('start').addEventListener('click',iniciarGPS);
+document.getElementById('stop').addEventListener('click',pararGPS);
+document.getElementById('adicionarContacto').addEventListener('click',adicionarContacto);
+document.getElementById('botaoSOS').addEventListener('click',emergencia);
 carregarContactos();
-
+setTimeout(()=>mapa.invalidateSize(),300);
 </script>
-
 </body>
 </html>
