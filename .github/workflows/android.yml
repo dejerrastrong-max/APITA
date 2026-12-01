@@ -17,7 +17,7 @@ jobs:
 
     steps:
 
-      # 1. Obter o código do repositório
+      # 1. Obter projeto
       - name: Obter código do GitHub
         uses: actions/checkout@v4
 
@@ -36,27 +36,12 @@ jobs:
 
       # 4. Preparar Android SDK
       - name: Preparar Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
-          accept-android-sdk-licenses: false
+          accept-android-sdk-licenses: true
+          packages: ''
 
-      # 5. Aceitar licenças Android
-      - name: Aceitar licenças Android
-        shell: bash
-        run: |
-          set +e
-          yes | sdkmanager --licenses
-          SDK_STATUS=${PIPESTATUS[1]}
-          set -e
-
-          if [ "$SDK_STATUS" -ne 0 ]; then
-            echo "Erro ao aceitar licenças Android."
-            exit "$SDK_STATUS"
-          fi
-
-          echo "Licenças Android aceites."
-
-      # 6. Instalar ferramentas necessárias
+      # 5. Instalar ferramentas Android
       - name: Instalar Android SDK
         shell: bash
         run: |
@@ -65,32 +50,29 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      # 7. Verificar ficheiro HTML
+      # 6. Verificar projeto
       - name: Verificar projeto
-        shell: bash
         run: |
           if [ ! -f index.html ]; then
             echo "ERRO: index.html não encontrado na raiz."
-            echo "Coloca o ficheiro principal na raiz do repositório."
             exit 1
           fi
-
           echo "Projeto APITA ALERTA encontrado."
 
-      # 8. Preparar ficheiros web
+      # 7. Preparar ficheiros web
       - name: Preparar ficheiros web
         run: |
           mkdir -p www
           cp index.html www/index.html
 
-      # 9. Instalar Capacitor
+      # 8. Instalar Capacitor
       - name: Instalar Capacitor
         run: |
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7
           npm install --save-dev @capacitor/cli@7
 
-      # 10. Configurar aplicação
+      # 9. Configurar aplicação
       - name: Configurar Capacitor
         run: |
           cat > capacitor.config.json <<'EOF'
@@ -101,24 +83,24 @@ jobs:
           }
           EOF
 
-      # 11. Criar projeto Android
+      # 10. Criar estrutura Android
       - name: Criar estrutura Android
         run: |
           npx cap add android
 
-      # 12. Sincronizar aplicação
+      # 11. Sincronizar aplicação
       - name: Sincronizar Capacitor
         run: |
           npx cap sync android
 
-      # 13. Compilar APK
+      # 12. Gerar APK
       - name: Gerar APK Android
         run: |
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
-      # 14. Disponibilizar APK
+      # 13. Disponibilizar APK
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
