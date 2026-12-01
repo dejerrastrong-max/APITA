@@ -16,7 +16,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Obter o projeto
+
+      # 1. Obter o código do repositório
       - name: Obter código do GitHub
         uses: actions/checkout@v4
 
@@ -33,51 +34,63 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # 4. Preparar Android SDK sem aceitar licenças nesta etapa
+      # 4. Preparar Android SDK
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
         with:
           accept-android-sdk-licenses: false
-          packages: ''
 
       # 5. Aceitar licenças Android
       - name: Aceitar licenças Android
         shell: bash
         run: |
+          set +e
           yes | sdkmanager --licenses
+          SDK_STATUS=${PIPESTATUS[1]}
+          set -e
 
-      # 6. Instalar ferramentas Android necessárias
+          if [ "$SDK_STATUS" -ne 0 ]; then
+            echo "Erro ao aceitar licenças Android."
+            exit "$SDK_STATUS"
+          fi
+
+          echo "Licenças Android aceites."
+
+      # 6. Instalar ferramentas necessárias
       - name: Instalar Android SDK
+        shell: bash
         run: |
           sdkmanager \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      # 7. Verificar o ficheiro principal
+      # 7. Verificar ficheiro HTML
       - name: Verificar projeto
+        shell: bash
         run: |
           if [ ! -f index.html ]; then
-            echo "ERRO: index.html não encontrado na raiz do repositório."
+            echo "ERRO: index.html não encontrado na raiz."
+            echo "Coloca o ficheiro principal na raiz do repositório."
             exit 1
           fi
 
-          echo "Ficheiro index.html encontrado."
+          echo "Projeto APITA ALERTA encontrado."
 
-      # 8. Criar pasta dos ficheiros web
+      # 8. Preparar ficheiros web
       - name: Preparar ficheiros web
         run: |
           mkdir -p www
           cp index.html www/index.html
 
-      # 9. Inicializar projeto Node
-      - name: Inicializar projeto
+      # 9. Instalar Capacitor
+      - name: Instalar Capacitor
         run: |
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7
           npm install --save-dev @capacitor/cli@7
 
-      # 10. Configurar Capacitor
+      # 10. Configurar aplicação
       - name: Configurar Capacitor
         run: |
           cat > capacitor.config.json <<'EOF'
@@ -105,7 +118,7 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
-      # 14. Guardar APK para download
+      # 14. Disponibilizar APK
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
