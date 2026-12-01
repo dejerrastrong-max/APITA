@@ -1,5 +1,4 @@
-
-name: Gerar APK APITA ALERTA
+name: APITA ALERTA Android APK
 
 on:
   workflow_dispatch:
@@ -7,97 +6,72 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
-
 jobs:
   build:
-    name: Compilar aplicação Android
     runs-on: ubuntu-latest
 
     steps:
-
-      - name: Obter código do GitHub
+      - name: Obter codigo
         uses: actions/checkout@v4
 
-      - name: Preparar Node.js
+      - name: Configurar Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      # Java 21 — correção do erro atual
-      - name: Preparar Java
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: 21
 
-      - name: Preparar Android SDK
+      - name: Configurar Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          accept-android-sdk-licenses: true
-          packages: ''
 
-      - name: Instalar Android SDK
-        shell: bash
+      - name: Instalar ferramentas Android
         run: |
-          sdkmanager \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+          sdkmanager "platform-tools"
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
 
-      - name: Verificar projeto
-        run: |
-          if [ ! -f index.html ]; then
-            echo "ERRO: index.html não encontrado na raiz."
-            exit 1
-          fi
-          echo "Projeto APITA ALERTA encontrado."
-
-      - name: Preparar ficheiros web
-        run: |
-          mkdir -p www
-          cp index.html www/index.html
-
-      - name: Instalar Capacitor
+      - name: Instalar dependencias
         run: |
           npm init -y
-          npm install @capacitor/core@7 @capacitor/android@7
-          npm install --save-dev @capacitor/cli@7
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/geolocation@7 leaflet
+          npm install --save-dev vite
 
       - name: Configurar Capacitor
         run: |
           cat > capacitor.config.json <<'EOF'
           {
-            "appId": "ao.apita.alerta",
+            "appId": "com.apita.alerta",
             "appName": "APITA ALERTA",
-            "webDir": "www"
+            "webDir": "dist"
           }
           EOF
 
-      - name: Criar estrutura Android
-        run: |
-          npx cap add android
+      - name: Compilar aplicacao web
+        run: npx vite build
 
-      - name: Sincronizar Capacitor
+      - name: Adicionar Android
+        run: npx cap add android
+
+      - name: Integrar plugin e permissoes GPS
         run: |
           npx cap sync android
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i '/<application/i\
+          <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\
+          <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />' "$MANIFEST"
 
-      - name: Verificar versão Java
-        run: |
-          java -version
-          javac -version
-
-      - name: Gerar APK Android
+      - name: Compilar APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
-      - name: Disponibilizar APK
+      - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
           name: APITA-ALERTA-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 7
