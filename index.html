@@ -3,36 +3,122 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071526">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c35">
 <title>APITA ALERTA</title>
-
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071526;color:white;font-family:Arial,sans-serif}
-header{padding:18px;background:#102b48;text-align:center}
-header h1{margin:0;color:#48b8ff;font-size:25px}
-header p{color:#c4d7e9;font-size:13px}
-main{max-width:650px;margin:auto;padding:15px}
-.painel{background:#102b48;padding:15px;border-radius:12px;margin-bottom:14px}
-label{display:block;margin:12px 0 6px;font-size:14px}
-input,select{width:100%;padding:13px;border:1px solid #365674;border-radius:8px;background:#071526;color:white;font-size:15px}
-button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:9px;font-size:15px;font-weight:bold;cursor:pointer}
-.azul{background:#168ce0;color:white}
-.verde{background:#159b65;color:white}
-.vermelho{background:#e53935;color:white}
-.cinza{background:#36516b;color:white}
-#mapa{height:330px;width:100%;border-radius:12px;margin-bottom:14px}
-.info{padding:11px;background:#071526;border-radius:8px;margin-top:9px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.grande{font-size:24px;font-weight:bold;color:#48b8ff;text-align:center}
-.pequeno{font-size:12px;color:#b6c9dc;line-height:1.5}
-#resultados button{background:#294968;color:white;text-align:left;font-weight:normal}
-.estado{border-left:4px solid #168ce0}
-.alerta{border-left:4px solid #e53935}
-footer{text-align:center;color:#9bb2c9;font-size:12px;padding:20px}
+
+body{
+ margin:0;
+ background:#101c35;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+
+header{
+ background:#17294b;
+ padding:30px 15px;
+ text-align:center;
+}
+
+header h1{color:#48b8ff}
+
+main{
+ max-width:520px;
+ margin:auto;
+ padding:20px;
+}
+
+.card{
+ background:#1c3154;
+ padding:22px;
+ border-radius:18px;
+ margin-bottom:20px;
+}
+
+.status{
+ color:#ffd166;
+ font-weight:bold;
+}
+
+button{
+ width:100%;
+ padding:17px;
+ border:0;
+ border-radius:12px;
+ margin-top:12px;
+ font-size:16px;
+ font-weight:bold;
+ color:white;
+ background:#1688d4;
+ cursor:pointer;
+}
+
+.stop{background:#596579}
+.sos{background:#e53945}
+
+.info{
+ color:#b9cbe2;
+ font-size:13px;
+ line-height:1.6;
+}
+
+.data{
+ color:#48d5ff;
+ overflow-wrap:anywhere;
+}
+
+footer{
+ text-align:center;
+ padding:20px;
+ color:#9eacc4;
+}
+
+.contacto{
+ display:flex;
+ gap:8px;
+ align-items:center;
+ margin-top:12px;
+}
+
+.contacto input{
+ flex:1;
+ min-width:0;
+ padding:14px;
+ border:1px solid #496384;
+ border-radius:10px;
+ background:#101c35;
+ color:white;
+ font-size:16px;
+}
+
+.contacto input::placeholder{
+ color:#9eacc4;
+}
+
+.remover{
+ width:48px;
+ min-width:48px;
+ padding:12px 5px;
+ margin:0;
+ background:#a9323c;
+}
+
+.adicionar{
+ background:#247cba;
+}
+
+.contador{
+ color:#48d5ff;
+ font-size:13px;
+ margin-top:12px;
+}
+
+button:disabled{
+ opacity:.5;
+}
 </style>
 </head>
 
@@ -40,1087 +126,561 @@ footer{text-align:center;color:#9bb2c9;font-size:12px;padding:20px}
 
 <header>
 <h1>APITA ALERTA</h1>
-<p>Segurança e proteção do motorista</p>
+<p>Segurança inteligente para motoristas</p>
 </header>
 
 <main>
 
-<section class="painel">
-<h3>Minha localização</h3>
-<div class="info" id="gpsStatus">A aguardar autorização do GPS...</div>
-<div class="info" id="coordenadas">Latitude: -- | Longitude: --</div>
-<button class="azul" onclick="iniciarGPS()">ATIVAR GPS</button>
-</section>
-
-<div id="mapa"></div>
-
-<section class="painel">
-<h3>Escolher destino</h3>
-
-<label>Pesquisar local</label>
-<input id="pesquisaDestino" placeholder="Ex.: uma rua, loja ou bairro">
-
-<button class="azul" onclick="pesquisarDestino()">PESQUISAR DESTINO</button>
-<div id="resultados"></div>
-
-<button class="cinza" onclick="ativarEscolhaNoMapa()">ESCOLHER DESTINO NO MAPA</button>
-
-<div class="info" id="destinoStatus">Ainda não escolheste um destino.</div>
-<div class="info" id="distancia">Distância: --</div>
-<div class="info" id="tempoEstimado">Tempo estimado: --</div>
-
-<label>Margem de segurança</label>
-<select id="margem">
-<option value="5">5 minutos</option>
-<option value="10" selected>10 minutos</option>
-<option value="15">15 minutos</option>
-<option value="20">20 minutos</option>
-<option value="30">30 minutos</option>
-</select>
-
-<div class="info" id="tempoLimite">Tempo máximo: --</div>
-<button class="verde" onclick="calcularRota()">CALCULAR ROTA</button>
-</section>
-
-<section class="painel">
-<h3>Monitorização inteligente</h3>
-
-<div class="info estado" id="estadoViagem">
-Viagem ainda não iniciada.
+<div class="card">
+<h2>Estado de segurança</h2>
+<p class="status" id="status">
+Sistema pronto para iniciar
+</p>
 </div>
 
-<div class="info grande" id="contador">--:--</div>
+<div class="card">
 
-<div class="info" id="desvioStatus">Desvio de rota: inativo.</div>
-<div class="info" id="paragemStatus">Paragens: inativas.</div>
-<div class="info" id="monitorGPS">Monitorização GPS: inativa.</div>
+<h2>Monitorização GPS</h2>
 
-<button class="verde" onclick="iniciarViagem()">INICIAR VIAGEM</button>
-<button class="cinza" onclick="pararViagem()">TERMINAR MONITORIZAÇÃO</button>
-</section>
+<p id="gps">GPS ainda não iniciado</p>
 
-<section class="painel">
-<h3>Emergência</h3>
-<p class="pequeno">
-Em caso de perigo, utiliza o botão SOS para preparar uma mensagem com a tua localização.
+<p class="data" id="latitude">Latitude: --</p>
+<p class="data" id="longitude">Longitude: --</p>
+<p id="accuracy">Precisão: --</p>
+<p id="speed">Velocidade: --</p>
+<p id="updated">Última atualização: --</p>
+
+<button id="start" onclick="iniciarGPS()">
+INICIAR MONITORIZAÇÃO
+</button>
+
+<button id="stop" class="stop"
+onclick="pararGPS()" hidden>
+PARAR MONITORIZAÇÃO
+</button>
+
+</div>
+
+<!-- CONTACTOS DE EMERGÊNCIA -->
+
+<div class="card">
+
+<h2>Contactos de emergência</h2>
+
+<p>
+Adiciona até 5 números que receberão o teu alerta SOS.
 </p>
-<button class="vermelho" onclick="acionarSOS()">SOS — PEDIR AJUDA</button>
-<div class="info" id="sosStatus">Sistema SOS preparado.</div>
-</section>
 
-<section class="painel">
-<h3>Informação de segurança</h3>
-<p class="pequeno">
-A APITA ALERTA analisa a localização, o percurso e as paragens durante a viagem.
-Os alertas são preventivos. O SOS deve ser enviado ao contacto de emergência.
-A monitorização em segundo plano depende das capacidades do dispositivo.
+<div id="listaContactos"></div>
+
+<p class="contador" id="contador">
+0 de 5 contactos cadastrados
 </p>
-</section>
+
+<button class="adicionar"
+id="adicionarContacto"
+onclick="adicionarContacto()">
++ ADICIONAR CONTACTO
+</button>
+
+<p class="info">
+Os números são guardados automaticamente neste
+telemóvel. Utiliza o indicativo do país, por exemplo
++244, quando necessário.
+</p>
+
+</div>
+
+<!-- EMERGÊNCIA -->
+
+<div class="card">
+
+<h2>Emergência</h2>
+
+<p>
+Utiliza esta opção quando precisares de ajuda.
+</p>
+
+<button class="sos" id="botaoSOS"
+onclick="emergencia()">
+SOS — EMERGÊNCIA
+</button>
+
+<p class="info">
+O sistema prepara uma mensagem SMS normal para os
+contactos cadastrados, incluindo a localização GPS
+e o link do Google Maps. Deves confirmar o envio
+na aplicação de mensagens.
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>Sobre a APITA ALERTA</h2>
+
+<p>
+Proteção e segurança para motoristas de táxi
+por aplicativo.
+</p>
+
+</div>
 
 </main>
 
-<footer>APITA ALERTA — MOTORISTA PRONTO</footer>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<footer>
+APITA ALERTA © 2026
+</footer>
 
 <script>
-/* ==================================
-   VARIÁVEIS PRINCIPAIS
-================================== */
 
-let mapa;
-let latitude=null;
-let longitude=null;
-let destino=null;
+let vigilancia = null;
+let ultimaLocalizacao = null;
 
-let marcadorAtual=null;
-let marcadorDestino=null;
-let linhaPlaneada=null;
+const statusEl = document.getElementById("status");
+const gpsEl = document.getElementById("gps");
 
-let gpsWatch=null;
-let viagemAtiva=false;
-let escolhaMapaAtiva=false;
+const CHAVE_CONTACTOS = "apita_alerta_contactos_v1";
 
-let duracaoEstimada=0;
-let distanciaDestino=null;
-let coordenadasRota=[];
+let contactos = [];
 
-let inicioViagem=0;
-let fimPrevisto=0;
-let intervalo=null;
 
-let ultimaLeituraGPS=0;
-let precisaoGPS=999;
+// CARREGAR CONTACTOS GUARDADOS
 
-let leiturasChegada=0;
-let leiturasDesvio=0;
+function carregarContactos(){
 
-let desvioAtivo=false;
-let alertaDesvioMostrado=false;
-let alertaGPSMostrado=false;
-let alertaTempoMostrado=false;
+ try{
+  const guardados = JSON.parse(
+   localStorage.getItem(CHAVE_CONTACTOS) || "[]"
+  );
 
-let ultimaPosicaoMovimento=null;
-let inicioParagem=null;
-let alertaParagemMostrado=false;
+  contactos = Array.isArray(guardados)
+   ? guardados.slice(0,5)
+   : [];
 
-const MARGEM_DESVIO=100;
-const LIMITE_PARAGEM=180000;
-const LIMITE_GPS=30000;
+ }catch(e){
 
-/* ==================================
-   MAPA
-================================== */
+  contactos = [];
 
-function iniciarMapa(){
+ }
 
-mapa=L.map("mapa").setView([-8.8383,13.2344],15);
-
-L.tileLayer(
-"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-{attribution:"&copy; OpenStreetMap"}
-).addTo(mapa);
-
-mapa.on("click",function(evento){
-
-if(!escolhaMapaAtiva)return;
-
-definirDestino(
-evento.latlng.lat,
-evento.latlng.lng,
-"Ponto escolhido no mapa"
-);
-
-escolhaMapaAtiva=false;
-
-});
-
+ renderizarContactos();
 }
 
-/* ==================================
-   DISTÂNCIA GPS
-================================== */
 
-function distanciaEntre(lat1,lon1,lat2,lon2){
+// GUARDAR CONTACTOS
 
-const R=6371000;
-const rad=Math.PI/180;
+function guardarContactos(){
 
-const dLat=(lat2-lat1)*rad;
-const dLon=(lon2-lon1)*rad;
+ const campos = document.querySelectorAll(
+  ".numeroContacto"
+ );
 
-const a=
-Math.sin(dLat/2)**2+
-Math.cos(lat1*rad)*
-Math.cos(lat2*rad)*
-Math.sin(dLon/2)**2;
+ contactos = Array.from(campos)
+  .map(campo => campo.value.trim())
+  .filter(numero => numero !== "")
+  .slice(0,5);
 
-return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+ localStorage.setItem(
+  CHAVE_CONTACTOS,
+  JSON.stringify(contactos)
+ );
 
+ atualizarContador();
 }
 
-/* ==================================
-   ATIVAR GPS
-================================== */
 
-function iniciarGPS(){
+// MOSTRAR CONTACTOS
 
-if(!navigator.geolocation){
+function renderizarContactos(){
 
-gpsStatus.textContent="Este navegador não suporta GPS.";
-return;
+ const lista = document.getElementById(
+  "listaContactos"
+ );
 
+ lista.innerHTML = "";
+
+ contactos.forEach((numero, indice)=>{
+
+  const linha = document.createElement("div");
+  linha.className = "contacto";
+
+  const input = document.createElement("input");
+
+  input.type = "tel";
+  input.className = "numeroContacto";
+  input.placeholder = "Ex.: +244 9XXXXXXXX";
+  input.value = numero;
+  input.setAttribute(
+   "aria-label",
+   "Número de emergência " + (indice+1)
+  );
+
+  input.addEventListener("input", guardarContactos);
+
+  const remover = document.createElement("button");
+
+  remover.type = "button";
+  remover.className = "remover";
+  remover.textContent = "X";
+  remover.title = "Eliminar contacto";
+
+  remover.onclick = function(){
+
+   guardarContactos();
+
+   contactos.splice(indice,1);
+
+   localStorage.setItem(
+    CHAVE_CONTACTOS,
+    JSON.stringify(contactos)
+   );
+
+   renderizarContactos();
+  };
+
+  linha.appendChild(input);
+  linha.appendChild(remover);
+
+  lista.appendChild(linha);
+
+ });
+
+ atualizarContador();
 }
 
-gpsStatus.textContent="A procurar localização...";
 
-if(gpsWatch!==null){
-navigator.geolocation.clearWatch(gpsWatch);
-}
-
-gpsWatch=navigator.geolocation.watchPosition(
-
-function(posicao){
-
-latitude=posicao.coords.latitude;
-longitude=posicao.coords.longitude;
-precisaoGPS=posicao.coords.accuracy;
-
-ultimaLeituraGPS=Date.now();
-
-gpsStatus.textContent=
-"GPS ativo. Precisão: "+Math.round(precisaoGPS)+" metros.";
-
-coordenadas.textContent=
-"Latitude: "+latitude.toFixed(6)+
-" | Longitude: "+longitude.toFixed(6);
-
-monitorGPS.textContent="Monitorização GPS: sinal recebido.";
-
-if(!marcadorAtual){
-
-marcadorAtual=L.marker([latitude,longitude])
-.addTo(mapa)
-.bindPopup("Localização do motorista");
-
-mapa.setView([latitude,longitude],19);
-
-}else{
-
-marcadorAtual.setLatLng([latitude,longitude]);
-
-}
-
-if(viagemAtiva){
-
-verificarChegada();
-verificarDesvio();
-verificarParagem();
-
-}
-
-},
-
-function(erro){
-
-gpsStatus.textContent=
-"Falha no GPS: "+erro.message;
-
-if(viagemAtiva){
-alertarGPS();
-}
-
-},
-
-{
-enableHighAccuracy:true,
-maximumAge:1000,
-timeout:20000
-}
-
-);
-
-}
-
-/* ==================================
-   DESTINO
-================================== */
-
-function definirDestino(lat,lon,nome){
-
-if(viagemAtiva){
-
-alert("Termina a viagem atual antes de mudar o destino.");
-return;
-
-}
-
-destino={
-lat:Number(lat),
-lon:Number(lon),
-nome:nome
-};
-
-duracaoEstimada=0;
-distanciaDestino=null;
-coordenadasRota=[];
-
-if(marcadorDestino){
-mapa.removeLayer(marcadorDestino);
-}
-
-if(linhaPlaneada){
-mapa.removeLayer(linhaPlaneada);
-linhaPlaneada=null;
-}
-
-marcadorDestino=L.marker([destino.lat,destino.lon])
-.addTo(mapa)
-.bindPopup("Destino: "+nome);
-
-mapa.setView([destino.lat,destino.lon],18);
-
-destinoStatus.textContent="Destino selecionado: "+nome;
-
-if(latitude!==null){
-
-distancia.textContent=
-"Distância em linha reta: "+
-distanciaEntre(latitude,longitude,destino.lat,destino.lon).toFixed(1)+" metros.";
-
-}
-
-tempoEstimado.textContent="Tempo estimado: por calcular.";
-
-tempoLimite.textContent="Tempo máximo: --";
-
-}
-
-function ativarEscolhaNoMapa(){
-
-if(latitude===null){
-
-alert("Ativa primeiro o GPS.");
-return;
-
-}
-
-escolhaMapaAtiva=true;
-
-destinoStatus.textContent=
-"Toca no mapa para escolher o destino.";
-
-}
-
-/* ==================================
-   PESQUISAR DESTINO
-================================== */
-
-async function pesquisarDestino(){
-
-const pesquisa=pesquisaDestino.value.trim();
-
-if(!pesquisa){
-
-alert("Escreve um local.");
-return;
-
-}
-
-resultados.textContent="A pesquisar...";
-
-try{
-
-const url=
-"https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=ao&q="+
-encodeURIComponent(pesquisa);
-
-const resposta=await fetch(url);
-const dados=await resposta.json();
-
-resultados.innerHTML="";
-
-if(!dados.length){
-
-resultados.textContent="Nenhum local encontrado.";
-return;
-
-}
-
-dados.forEach(function(item){
-
-const botao=document.createElement("button");
-
-botao.textContent=item.display_name;
-
-botao.onclick=function(){
-
-definirDestino(
-item.lat,
-item.lon,
-item.display_name
-);
-
-resultados.innerHTML="";
-
-};
-
-resultados.appendChild(botao);
-
-});
-
-}catch(erro){
-
-resultados.textContent="Erro na pesquisa. Verifica a internet.";
-
-}
-
-}
-
-/* ==================================
-   CALCULAR ROTA
-================================== */
-
-async function calcularRota(){
-
-if(viagemAtiva){
-
-alert("Termina a viagem antes de recalcular.");
-return;
-
-}
-
-if(latitude===null){
-
-alert("Ativa primeiro o GPS.");
-return;
-
-}
-
-if(!destino){
-
-alert("Escolhe primeiro um destino.");
-return;
-
-}
-
-destinoStatus.textContent="A calcular rota...";
-
-const distanciaDireta=distanciaEntre(
-latitude,longitude,destino.lat,destino.lon
-);
-
-let rotaEncontrada=false;
-
-try{
-
-const url=
-"https://router.project-osrm.org/route/v1/driving/"+
-longitude+","+latitude+";"+
-destino.lon+","+destino.lat+
-"?overview=full&geometries=geojson";
-
-const resposta=await fetch(url);
-
-if(!resposta.ok)throw new Error("Erro no serviço de rotas.");
-
-const dados=await resposta.json();
-
-if(dados.code!=="Ok"||!dados.routes.length){
-throw new Error("Rota não encontrada.");
-}
-
-const rota=dados.routes[0];
-
-if(rota.distance>Math.max(500,distanciaDireta*3)){
-throw new Error("Rota inadequada.");
-}
-
-duracaoEstimada=Math.max(1,Math.ceil(rota.duration/60));
-
-distanciaDestino=rota.distance;
-
-coordenadasRota=rota.geometry.coordinates.map(
-p=>[p[1],p[0]]
-);
-
-if(linhaPlaneada){
-mapa.removeLayer(linhaPlaneada);
-}
-
-linhaPlaneada=L.geoJSON(rota.geometry,{
-style:{
-color:"#168ce0",
-weight:6,
-opacity:0.9
-}
-}).addTo(mapa);
-
-mapa.fitBounds(linhaPlaneada.getBounds(),{
-padding:[30,30]
-});
-
-rotaEncontrada=true;
-
-}catch(erro){
-
-coordenadasRota=[];
-
-if(linhaPlaneada){
-mapa.removeLayer(linhaPlaneada);
-}
-
-linhaPlaneada=L.polyline(
-[[latitude,longitude],[destino.lat,destino.lon]],
-{
-color:"#168ce0",
-weight:6,
-dashArray:"8,8"
-}
-).addTo(mapa);
-
-mapa.fitBounds(linhaPlaneada.getBounds(),{
-padding:[40,40]
-});
-
-distanciaDestino=distanciaDireta;
-
-duracaoEstimada=Math.max(
-1,
-Math.ceil(distanciaDireta/1200)
-);
-
-}
-
-distancia.textContent=
-(rotaEncontrada?"Distância da rota: ":"Distância em linha reta: ")+
-distanciaDestino.toFixed(1)+" metros ("+
-(distanciaDestino/1000).toFixed(2)+" km).";
-
-tempoEstimado.textContent=
-"Tempo estimado: "+duracaoEstimada+" minutos.";
-
-const margem=Number(document.getElementById("margem").value);
-
-tempoLimite.textContent=
-"Tempo máximo com margem: "+
-(duracaoEstimada+margem)+" minutos.";
-
-destinoStatus.textContent=
-rotaEncontrada?
-"Rota rodoviária calculada. Podes iniciar a viagem.":
-"Rota aproximada calculada. Não foi possível obter uma rota rodoviária.";
-
-}
-
-/* ==================================
-   DISTÂNCIA ATÉ À ROTA
-================================== */
-
-function distanciaPontoSegmento(p,a,b){
-
-const latMedia=(p[0]+a[0]+b[0])/3;
-const escalaX=111320*Math.cos(latMedia*Math.PI/180);
-const escalaY=110540;
-
-const px=p[1]*escalaX;
-const py=p[0]*escalaY;
-
-const ax=a[1]*escalaX;
-const ay=a[0]*escalaY;
-
-const bx=b[1]*escalaX;
-const by=b[0]*escalaY;
-
-const dx=bx-ax;
-const dy=by-ay;
-
-const comprimento=dx*dx+dy*dy;
-
-if(comprimento===0){
-
-return Math.hypot(px-ax,py-ay);
-
-}
-
-const t=Math.max(0,Math.min(1,
-((px-ax)*dx+(py-ay)*dy)/comprimento
-));
-
-const x=ax+t*dx;
-const y=ay+t*dy;
-
-return Math.hypot(px-x,py-y);
-
-}
-
-function distanciaAteRota(){
-
-if(coordenadasRota.length<2)return null;
-
-let menor=Infinity;
-
-const ponto=[latitude,longitude];
-
-for(let i=0;i<coordenadasRota.length-1;i++){
-
-const d=distanciaPontoSegmento(
-ponto,
-coordenadasRota[i],
-coordenadasRota[i+1]
-);
-
-if(d<menor)menor=d;
-
-}
-
-return menor;
-
-}
-
-/* ==================================
-   INICIAR VIAGEM
-================================== */
-
-function iniciarViagem(){
-
-if(latitude===null){
-
-alert("Ativa primeiro o GPS.");
-return;
-
-}
-
-if(!destino){
-
-alert("Escolhe um destino.");
-return;
-
-}
-
-if(!duracaoEstimada||distanciaDestino===null){
-
-alert("Calcula primeiro a rota.");
-return;
-
-}
-
-if(viagemAtiva)return;
-
-if(gpsWatch===null){
-
-iniciarGPS();
-
-}
-
-const margem=Number(document.getElementById("margem").value);
-
-const duracao=(duracaoEstimada+margem)*60*1000;
-
-inicioViagem=Date.now();
-fimPrevisto=inicioViagem+duracao;
-
-viagemAtiva=true;
-
-leiturasChegada=0;
-leiturasDesvio=0;
-
-desvioAtivo=false;
-alertaDesvioMostrado=false;
-alertaGPSMostrado=false;
-alertaTempoMostrado=false;
-
-inicioParagem=null;
-ultimaPosicaoMovimento=[latitude,longitude];
-alertaParagemMostrado=false;
-
-estadoViagem.textContent="Viagem iniciada. APITA ALERTA está a monitorizar.";
-
-desvioStatus.textContent="Desvio de rota: a analisar.";
-paragemStatus.textContent="Paragens: a analisar.";
-monitorGPS.textContent="Monitorização GPS: ativa.";
-
-atualizarContador();
-
-if(intervalo)clearInterval(intervalo);
-
-intervalo=setInterval(cicloMonitorizacao,1000);
-
-}
-
-/* ==================================
-   CONTADOR E CICLO
-================================== */
+// CONTADOR
 
 function atualizarContador(){
 
-const restante=Math.max(0,Math.ceil((fimPrevisto-Date.now())/1000));
+ document.getElementById("contador").textContent =
+  contactos.length + " de 5 contactos cadastrados";
 
-const min=Math.floor(restante/60);
-const seg=restante%60;
-
-contador.textContent=
-String(min).padStart(2,"0")+":"+
-String(seg).padStart(2,"0");
+ document.getElementById("adicionarContacto").disabled =
+  contactos.length >= 5;
 
 }
 
-function cicloMonitorizacao(){
 
-if(!viagemAtiva)return;
+// ADICIONAR CONTACTO
 
-atualizarContador();
+function adicionarContacto(){
 
-if(Date.now()-ultimaLeituraGPS>LIMITE_GPS){
+ guardarContactos();
 
-alertarGPS();
+ if(contactos.length >= 5){
 
-}
+  alert("Já atingiste o limite de 5 contactos.");
 
-if(Date.now()>=fimPrevisto&&!alertaTempoMostrado){
+  return;
+ }
 
-alertaTempoMostrado=true;
+ contactos.push("");
 
-estadoViagem.textContent=
-"Tempo previsto ultrapassado. Confirma a tua segurança.";
+ renderizarContactos();
 
-const seguro=confirm(
-"APITA ALERTA: o tempo previsto terminou. Estás em segurança?"
-);
+ const campos = document.querySelectorAll(
+  ".numeroContacto"
+ );
 
-if(seguro){
-
-estadoViagem.textContent="Motorista confirmou que está em segurança.";
-
-pararViagem();
-
-}else{
-
-estadoViagem.textContent=
-"Confirma a tua segurança. Se estiveres em perigo, utiliza o SOS.";
-
-alertaSOSAutomatico("Tempo de viagem ultrapassado.");
+ campos[campos.length-1].focus();
 
 }
 
-}
+
+// INICIAR GPS
+
+function iniciarGPS(){
+
+ if(!navigator.geolocation){
+
+  statusEl.textContent = "GPS não suportado.";
+  return;
+ }
+
+ if(vigilancia !== null){
+
+  statusEl.textContent = "GPS já está ativo.";
+  return;
+ }
+
+ statusEl.textContent =
+  "A solicitar autorização GPS...";
+
+ gpsEl.textContent =
+  "A procurar localização...";
+
+ vigilancia = navigator.geolocation.watchPosition(
+
+  function(position){
+
+   ultimaLocalizacao = position;
+
+   const c = position.coords;
+
+   document.getElementById("latitude").textContent =
+    "Latitude: " + c.latitude.toFixed(6);
+
+   document.getElementById("longitude").textContent =
+    "Longitude: " + c.longitude.toFixed(6);
+
+   document.getElementById("accuracy").textContent =
+    "Precisão: " + Math.round(c.accuracy) + " metros";
+
+   document.getElementById("speed").textContent =
+    "Velocidade: " +
+    (c.speed === null
+     ? "Indisponível"
+     : (c.speed*3.6).toFixed(1) + " km/h");
+
+   document.getElementById("updated").textContent =
+    "Última atualização: " +
+    new Date(position.timestamp).toLocaleTimeString();
+
+   gpsEl.textContent =
+    "GPS ativo e localização recebida.";
+
+   statusEl.textContent =
+    "Monitorização em funcionamento.";
+
+   document.getElementById("start").hidden = true;
+   document.getElementById("stop").hidden = false;
+
+  },
+
+  function(error){
+
+   const mensagens = {
+    1:"Permissão de localização recusada.",
+    2:"Localização indisponível. Verifica o GPS.",
+    3:"Tempo de espera esgotado. Tenta novamente."
+   };
+
+   statusEl.textContent =
+    mensagens[error.code] || "Erro ao obter localização.";
+
+   gpsEl.textContent =
+    "GPS sem localização.";
+
+   if(vigilancia !== null){
+
+    navigator.geolocation.clearWatch(vigilancia);
+    vigilancia = null;
+
+   }
+
+   document.getElementById("start").hidden = false;
+   document.getElementById("stop").hidden = true;
+
+  },
+
+  {
+   enableHighAccuracy:true,
+   maximumAge:2000,
+   timeout:20000
+  }
+
+ );
 
 }
 
-/* ==================================
-   1. DETEÇÃO DE DESVIO
-================================== */
 
-function verificarDesvio(){
+// PARAR GPS
 
-if(!viagemAtiva||precisaoGPS>40)return;
+function pararGPS(){
 
-if(coordenadasRota.length<2){
+ if(vigilancia !== null){
 
-desvioStatus.textContent=
-"Desvio: rota rodoviária indisponível; análise limitada.";
+  navigator.geolocation.clearWatch(vigilancia);
+  vigilancia = null;
 
-return;
+ }
 
-}
+ gpsEl.textContent = "GPS desligado.";
 
-const distancia=distanciaAteRota();
+ statusEl.textContent =
+  "Monitorização interrompida.";
 
-if(distancia===null)return;
-
-if(distancia>MARGEM_DESVIO){
-
-leiturasDesvio++;
-
-}else{
-
-leiturasDesvio=0;
-
-if(desvioAtivo){
-
-desvioAtivo=false;
-alertaDesvioMostrado=false;
-
-desvioStatus.textContent="Percurso normalizado.";
+ document.getElementById("start").hidden = false;
+ document.getElementById("stop").hidden = true;
 
 }
 
-}
 
-if(leiturasDesvio>=3&&!desvioAtivo){
+// NORMALIZAR NÚMEROS
 
-desvioAtivo=true;
+function obterNumerosValidos(){
 
-desvioStatus.textContent=
-"ALERTA: possível desvio de rota. Distância à rota: "+
-Math.round(distancia)+" metros.";
+ guardarContactos();
 
-if(!alertaDesvioMostrado){
+ const numeros = contactos
+  .map(numero => numero.replace(/[^\d+]/g,""))
+  .filter(numero => /^\+?\d{7,15}$/.test(numero));
 
-alertaDesvioMostrado=true;
-
-const seguro=confirm(
-"APITA ALERTA: detetámos um possível desvio de rota. Estás em segurança?"
-);
-
-if(!seguro){
-
-alertaSOSAutomatico("Possível desvio de rota.");
+ return [...new Set(numeros)];
 
 }
 
-}
 
-}else if(!desvioAtivo){
+// PREPARAR MENSAGEM SOS
 
-desvioStatus.textContent=
-"Percurso normal. Distância à rota: "+
-Math.round(distancia)+" metros.";
+function prepararMensagem(position){
 
-}
+ let mensagem =
+  "🚨 APITA ALERTA - EMERGÊNCIA!\n\n" +
+  "Preciso de ajuda. Este é um pedido de emergência.";
 
-}
+ if(position && position.coords){
 
-/* ==================================
-   2. DETEÇÃO DE PARAGEM
-================================== */
+  const latitude = position.coords.latitude;
+  const longitude = position.coords.longitude;
 
-function verificarParagem(){
+  const mapa =
+   "https://www.google.com/maps?q=" +
+   latitude + "," + longitude;
 
-if(!viagemAtiva||precisaoGPS>40)return;
+  mensagem +=
+   "\n\nMinha localização atual:\n" +
+   mapa;
 
-const agora=Date.now();
+ }else{
 
-const atual=[latitude,longitude];
+  mensagem +=
+   "\n\nNão foi possível obter a localização GPS.";
 
-if(!ultimaPosicaoMovimento){
+ }
 
-ultimaPosicaoMovimento=atual;
-inicioParagem=agora;
-return;
+ mensagem +=
+  "\n\nMensagem enviada através da APITA ALERTA.";
 
-}
-
-const movimento=distanciaEntre(
-ultimaPosicaoMovimento[0],
-ultimaPosicaoMovimento[1],
-atual[0],
-atual[1]
-);
-
-if(movimento>20){
-
-ultimaPosicaoMovimento=atual;
-inicioParagem=null;
-alertaParagemMostrado=false;
-
-paragemStatus.textContent="Movimento detetado.";
-
-return;
+ return mensagem;
 
 }
 
-if(!inicioParagem){
 
-inicioParagem=agora;
+// ABRIR A APLICAÇÃO DE SMS
 
-}
+function abrirAplicacaoSMS(position){
 
-const tempoParado=agora-inicioParagem;
+ const numeros = obterNumerosValidos();
 
-if(tempoParado>=LIMITE_PARAGEM){
+ if(numeros.length === 0){
 
-paragemStatus.textContent=
-"ALERTA: veículo parado há "+
-Math.floor(tempoParado/60000)+" minutos.";
+  alert(
+   "Não existem contactos válidos cadastrados. " +
+   "Adiciona pelo menos um número de emergência."
+  );
 
-if(!alertaParagemMostrado){
+  return;
+ }
 
-alertaParagemMostrado=true;
+ const mensagem = prepararMensagem(position);
 
-const seguro=confirm(
-"APITA ALERTA: o veículo está parado há 3 minutos. Estás em segurança?"
-);
+ // Os destinatários são separados por vírgulas.
+ // O suporte a vários destinatários depende do Android
+ // e da aplicação de mensagens instalada.
 
-if(!seguro){
+ const destinatarios = numeros.join(",");
 
-alertaSOSAutomatico("Paragem prolongada.");
+ const smsURL =
+  "sms:" + destinatarios +
+  "?body=" + encodeURIComponent(mensagem);
 
-}
+ statusEl.textContent =
+  "A preparar mensagem de emergência...";
 
-}
-
-}else{
-
-paragemStatus.textContent=
-"Veículo parado. Tempo: "+
-Math.floor(tempoParado/1000)+" segundos.";
+ window.location.href = smsURL;
 
 }
 
-}
 
-/* ==================================
-   3. ALERTA DE PERDA DE GPS
-================================== */
+// BOTÃO SOS
 
-function alertarGPS(){
+function emergencia(){
 
-monitorGPS.textContent=
-"ALERTA: sinal GPS interrompido ou sem atualização.";
+ const numeros = obterNumerosValidos();
 
-estadoViagem.textContent=
-"Não estamos a receber atualizações de localização.";
+ if(numeros.length === 0){
 
-if(alertaGPSMostrado)return;
+  alert(
+   "Antes de utilizar o SOS, cadastra pelo menos " +
+   "um contacto de emergência."
+  );
 
-alertaGPSMostrado=true;
+  return;
+ }
 
-const seguro=confirm(
-"APITA ALERTA: perdemos o sinal GPS. Estás em segurança?"
-);
+ const confirmar = confirm(
+  "ATENÇÃO!\n\n" +
+  "Vais preparar uma mensagem SMS para " +
+  numeros.length + " contacto(s).\n\n" +
+  "A aplicação de mensagens será aberta para " +
+  "confirmares o envio.\n\n" +
+  "Continuar?"
+ );
 
-if(!seguro){
+ if(!confirmar){
 
-alertaSOSAutomatico("Perda de sinal GPS durante a viagem.");
+  return;
+ }
 
-}
+ // Utilizar a última localização se tiver sido
+ // recebida nos últimos dois minutos.
 
-}
+ if(
+  ultimaLocalizacao &&
+  Date.now() - ultimaLocalizacao.timestamp < 120000
+ ){
 
-/* ==================================
-   4. ALERTA DE SEGURANÇA
-================================== */
+  abrirAplicacaoSMS(ultimaLocalizacao);
+  return;
 
-function alertaSOSAutomatico(motivo){
+ }
 
-estadoViagem.textContent=
-"ALERTA DE SEGURANÇA: "+motivo+
-" Utiliza o botão SOS para pedir ajuda.";
+ // Caso não exista localização recente, procurar GPS.
 
-sosStatus.textContent=
-"Motivo do alerta: "+motivo+
-". O envio de ajuda necessita de confirmação do motorista.";
+ if(!navigator.geolocation){
 
-}
+  abrirAplicacaoSMS(null);
+  return;
+ }
 
-/* ==================================
-   5. CHEGADA AO DESTINO
-================================== */
+ statusEl.textContent =
+  "A obter localização para o SOS...";
 
-function verificarChegada(){
+ navigator.geolocation.getCurrentPosition(
 
-if(!viagemAtiva||!destino)return;
+  function(position){
 
-if(precisaoGPS>40){
+   ultimaLocalizacao = position;
 
-leiturasChegada=0;
-return;
+   abrirAplicacaoSMS(position);
 
-}
+  },
 
-const distanciaAtual=distanciaEntre(
-latitude,longitude,destino.lat,destino.lon
-);
+  function(){
 
-if(distanciaAtual<=35){
+   // Mesmo sem GPS, permite preparar o SOS.
 
-leiturasChegada++;
+   abrirAplicacaoSMS(null);
 
-}else{
+  },
 
-leiturasChegada=0;
+  {
+   enableHighAccuracy:true,
+   timeout:15000,
+   maximumAge:0
+  }
 
-}
-
-if(leiturasChegada>=3){
-
-estadoViagem.textContent=
-"Destino alcançado. Monitorização terminada automaticamente.";
-
-pararViagem(true);
-
-}
+ );
 
 }
 
-/* ==================================
-   TERMINAR MONITORIZAÇÃO
-================================== */
 
-function pararViagem(chegada=false){
+// INICIALIZAR
 
-viagemAtiva=false;
-
-if(intervalo){
-
-clearInterval(intervalo);
-intervalo=null;
-
-}
-
-contador.textContent="--:--";
-
-if(chegada){
-
-estadoViagem.textContent=
-"Destino alcançado. Viagem concluída.";
-
-}else{
-
-estadoViagem.textContent=
-"Monitorização terminada manualmente.";
-
-}
-
-desvioStatus.textContent="Desvio de rota: inativo.";
-paragemStatus.textContent="Paragens: inativas.";
-monitorGPS.textContent="Monitorização da viagem: parada.";
-
-}
-
-/* ==================================
-   6. SOS
-================================== */
-
-function acionarSOS(){
-
-if(latitude===null||longitude===null){
-
-sosStatus.textContent="Sem localização GPS. Ativa o GPS primeiro.";
-return;
-
-}
-
-const link=
-"https://www.google.com/maps?q="+latitude+","+longitude;
-
-const mensagem=
-"SOS - APITA ALERTA. Preciso de ajuda. "+
-"Localização: "+link;
-
-sosStatus.textContent=
-"Preparando mensagem de emergência...";
-
-if(navigator.share){
-
-navigator.share({
-
-title:"SOS - APITA ALERTA",
-text:mensagem
-
-}).then(function(){
-
-sosStatus.textContent="Partilha iniciada.";
-
-}).catch(function(){
-
-sosStatus.textContent=
-"Partilha cancelada ou indisponível. Tenta novamente.";
-
-});
-
-}else if(navigator.clipboard){
-
-navigator.clipboard.writeText(mensagem).then(function(){
-
-sosStatus.textContent=
-"Mensagem copiada. Envia ao teu contacto de emergência.";
-
-}).catch(function(){
-
-alert(mensagem);
-
-});
-
-}else{
-
-alert(mensagem);
-
-}
-
-}
-
-/* ==================================
-   INICIALIZAÇÃO
-================================== */
-
-iniciarMapa();
-
-if("serviceWorker" in navigator){
-
-window.addEventListener("load",function(){
-
-navigator.serviceWorker.register("service-worker.js")
-.catch(function(erro){
-
-console.log("Service Worker:",erro);
-
-});
-
-});
-
-}
+carregarContactos();
 
 </script>
 
