@@ -4,6 +4,11 @@ name: Gerar APK APITA ALERTA
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -11,43 +16,70 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Obter o projeto
       - name: Obter código do GitHub
         uses: actions/checkout@v4
 
+      # 2. Preparar Node.js
       - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      # 3. Preparar Java
       - name: Preparar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: '17'
 
+      # 4. Preparar Android SDK sem aceitar licenças nesta etapa
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: false
+          packages: ''
 
+      # 5. Aceitar licenças Android
       - name: Aceitar licenças Android
+        shell: bash
         run: |
-          yes | sdkmanager --licenses || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses
 
-      - name: Preparar projeto Capacitor
+      # 6. Instalar ferramentas Android necessárias
+      - name: Instalar Android SDK
+        run: |
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      # 7. Verificar o ficheiro principal
+      - name: Verificar projeto
         run: |
           if [ ! -f index.html ]; then
-            echo "ERRO: index.html não encontrado na raiz."
+            echo "ERRO: index.html não encontrado na raiz do repositório."
             exit 1
           fi
 
+          echo "Ficheiro index.html encontrado."
+
+      # 8. Criar pasta dos ficheiros web
+      - name: Preparar ficheiros web
+        run: |
           mkdir -p www
           cp index.html www/index.html
 
+      # 9. Inicializar projeto Node
+      - name: Inicializar projeto
+        run: |
           npm init -y
-
           npm install @capacitor/core@7 @capacitor/android@7
           npm install --save-dev @capacitor/cli@7
 
+      # 10. Configurar Capacitor
+      - name: Configurar Capacitor
+        run: |
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "ao.apita.alerta",
@@ -56,18 +88,28 @@ jobs:
           }
           EOF
 
+      # 11. Criar projeto Android
+      - name: Criar estrutura Android
+        run: |
           npx cap add android
+
+      # 12. Sincronizar aplicação
+      - name: Sincronizar Capacitor
+        run: |
           npx cap sync android
 
-      - name: Gerar APK
+      # 13. Compilar APK
+      - name: Gerar APK Android
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew --no-daemon assembleDebug
 
+      # 14. Guardar APK para download
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: APITA-ALERTA-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 7
