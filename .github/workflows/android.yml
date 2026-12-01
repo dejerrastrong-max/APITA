@@ -17,31 +17,27 @@ jobs:
 
     steps:
 
-      # 1. Obter projeto
       - name: Obter código do GitHub
         uses: actions/checkout@v4
 
-      # 2. Preparar Node.js
       - name: Preparar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      # 3. Preparar Java
+      # Java 21 — correção do erro atual
       - name: Preparar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
-      # 4. Preparar Android SDK
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v4
         with:
           accept-android-sdk-licenses: true
           packages: ''
 
-      # 5. Instalar ferramentas Android
       - name: Instalar Android SDK
         shell: bash
         run: |
@@ -50,7 +46,6 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      # 6. Verificar projeto
       - name: Verificar projeto
         run: |
           if [ ! -f index.html ]; then
@@ -59,20 +54,17 @@ jobs:
           fi
           echo "Projeto APITA ALERTA encontrado."
 
-      # 7. Preparar ficheiros web
       - name: Preparar ficheiros web
         run: |
           mkdir -p www
           cp index.html www/index.html
 
-      # 8. Instalar Capacitor
       - name: Instalar Capacitor
         run: |
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7
           npm install --save-dev @capacitor/cli@7
 
-      # 9. Configurar aplicação
       - name: Configurar Capacitor
         run: |
           cat > capacitor.config.json <<'EOF'
@@ -83,24 +75,25 @@ jobs:
           }
           EOF
 
-      # 10. Criar estrutura Android
       - name: Criar estrutura Android
         run: |
           npx cap add android
 
-      # 11. Sincronizar aplicação
       - name: Sincronizar Capacitor
         run: |
           npx cap sync android
 
-      # 12. Gerar APK
+      - name: Verificar versão Java
+        run: |
+          java -version
+          javac -version
+
       - name: Gerar APK Android
         run: |
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
 
-      # 13. Disponibilizar APK
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
