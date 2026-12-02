@@ -32,7 +32,7 @@ tree.write(manifest, encoding="utf-8", xml_declaration=True)
 pkg = Path("android/app/src/main/java/com/apita/alerta")
 pkg.mkdir(parents=True, exist_ok=True)
 for name in ["MainActivity.java","ApitaTrackingPlugin.java","ApitaTrackingService.java"]:
-    source=Path("native")/name
+    source=Path(name)
     if not source.exists(): raise SystemExit(f"Ficheiro em falta: {source}")
     (pkg/name).write_text(source.read_text(encoding="utf-8"),encoding="utf-8")
 print("Classes Java copiadas e permissões Android configuradas.")

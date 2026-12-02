@@ -1,0 +1,15 @@
+APITA ALERTA — FICHEIROS PARA A RAIZ DO GITHUB
+
+Envie os 10 ficheiros desta pasta diretamente para a raiz do repositório APITA.
+Não envie o ZIP ao GitHub: extraia-o primeiro.
+
+O index.html carrega /main.js. Não é necessária a pasta src.
+Os três ficheiros Java e configure-android.py também ficam na raiz.
+
+MANTENHA o workflow que já existe em .github/workflows.
+Esse workflow precisa executar: python3 configure-android.py
+(em vez de python3 scripts/configure-android.py).
+
+A estrutura foi reorganizada, mas ainda precisa de compilação e teste real.
+Teste SMS primeiro com um número seu. O SMS depende de permissão, SIM, saldo
+e rede. Uma tentativa de envio não garante entrega.
