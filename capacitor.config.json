@@ -1,0 +1,6 @@
+{
+  "appId": "com.apita.alerta",
+  "appName": "APITA ALERTA",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
